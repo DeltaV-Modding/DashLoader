@@ -161,7 +161,7 @@ tasks.register("buildAllMcVersions") {
 // Publishing
 modrinth {
     token = project.hasProperty("modrinthApiKey") ? project.modrinthApiKey : ""
-    projectId = 'ZfQ3kTvR'
+    projectId = '1XO4s9ml'
     changelog = file("changelog.md").getText()
     versionNumber = project.version
     versionName = "${baseModVersion} for ${activeMcVersion}"
