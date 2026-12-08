@@ -5,7 +5,6 @@ plugins {
 
     id 'java'
     id 'net.fabricmc.fabric-loom' version '1.19.7'
-    id 'maven-publish'
 }
 
 java {
@@ -106,7 +105,7 @@ jar {
 // Publishing
 modrinth {
     token = project.hasProperty("modrinthApiKey") ? project.modrinthApiKey : ""
-    projectId = 'ZfQ3kTvR'
+    projectId = '1XO4s9ml'
     changelog = file("changelog.md").getText()
     versionNumber = project.version
     versionName = "${baseModVersion} for ${activeMcVersion}"
@@ -145,22 +144,4 @@ tasks.register("publishMod") {
 
 tasks.register("getVersion") {
     print("$project.version")
-}
-
-publishing {
-    repositories {
-        maven {
-            name = "notalpha"
-            url = "https://notalpha.dev/maven/releases"
-            credentials(PasswordCredentials)
-            authentication {
-                basic(BasicAuthentication)
-            }
-        }
-    }
-    publications {
-        maven(MavenPublication) {
-            from components.java
-        }
-    }
 }
