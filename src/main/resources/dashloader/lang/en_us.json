@@ -3,7 +3,7 @@
   "config.CACHE_ATLASES.tooltip": "Caches stitched atlases, significantly reducing GPU upload time",
   "config.CACHE_FONT": "Font Cache",
   "config.CACHE_FONT.tooltip": "Caches fonts and their images",
-  "config.CACHE_MODEL_LOADER": "Model Loader Cache (WIP)",
+  "config.CACHE_MODEL_LOADER": "Model Loader Cache",
   "config.CACHE_MODEL_LOADER.tooltip": "Caches BakedModels allowing the game to load extremely fast",
   "config.CACHE_SHADER": "Shader Cache",
   "config.CACHE_SHADER.tooltip": "Caches the GL shaders",
