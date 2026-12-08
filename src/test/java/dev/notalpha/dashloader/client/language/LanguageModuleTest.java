@@ -1,5 +1,8 @@
 package dev.notalpha.dashloader.client.language;
 
+import java.lang.reflect.Proxy;
+import dev.notalpha.dashloader.api.cache.CacheStatus;
+import dev.notalpha.dashloader.api.cache.Cache;
 import dev.notalpha.dashloader.api.collection.ObjectObjectList;
 import org.junit.jupiter.api.Test;
 
@@ -53,5 +56,20 @@ class LanguageModuleTest {
 	@Test
 	void lookupsWithoutALoadedCacheReturnNull() {
 		assertNull(LanguageModule.getLoad(List.of("en_us")));
+	}
+
+	// Regression: a language loading during SAVE grew the list between measure and write (BufferOverflowException).
+	@Test
+	void saveSnapshotsTheStagedLanguages() {
+		Cache cache = (Cache) Proxy.newProxyInstance(Cache.class.getClassLoader(), new Class<?>[]{Cache.class},
+				(proxy, method, args) -> method.getName().equals("getStatus") ? CacheStatus.SAVE : null);
+		LanguageModule.SAVE.reset(cache, new ObjectObjectList<>());
+		var staged = LanguageModule.SAVE.get(CacheStatus.SAVE);
+		staged.put("en_us", new LanguageModule.Translations(new ObjectObjectList<>(), false));
+
+		var data = new LanguageModule().save(null, null);
+		staged.put("de_de", new LanguageModule.Translations(new ObjectObjectList<>(), false));
+
+		assertEquals(1, data.languages.list().size());
 	}
 }
