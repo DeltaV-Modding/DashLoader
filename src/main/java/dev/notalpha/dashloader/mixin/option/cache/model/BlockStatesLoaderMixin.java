@@ -17,10 +17,10 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Shortcuts {@code BlockStatesLoader.load} on LOAD with cached models wrapped as
+ * Shortcuts {@code BlockStateModelLoader.loadBlockStates} on LOAD with cached models wrapped as
  * {@link dev.notalpha.dashloader.client.model.DashBlockStateModel.DashUnbakedGrouped},
  * so the vanilla bake pipeline runs without any JSON parsing.
- * States missing from the cache are filled with the missing model by vanilla ({@code toStateMap}).
+ * An empty cache (some model was uncacheable) falls through to vanilla.
  */
 @Mixin(BlockStateModelLoader.class)
 public abstract class BlockStatesLoaderMixin {
