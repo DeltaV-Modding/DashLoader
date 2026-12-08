@@ -44,7 +44,9 @@ public class ClientLanguageMixin {
 
 		ObjectObjectList<String, LanguageModule.Translations> languages = staging.get(CacheStatus.SAVE);
 		String key = LanguageModule.key(codes);
-		languages.list().removeIf(entry -> entry.key().equals(key));
-		languages.put(key, new LanguageModule.Translations(entries, rightToLeft));
+		synchronized (languages) {
+			languages.list().removeIf(entry -> entry.key().equals(key));
+			languages.put(key, new LanguageModule.Translations(entries, rightToLeft));
+		}
 	}
 }
