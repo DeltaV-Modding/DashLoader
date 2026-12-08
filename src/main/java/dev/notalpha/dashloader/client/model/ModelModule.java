@@ -18,6 +18,7 @@ import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.render.model.WeightedBlockStateModel;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -54,6 +55,8 @@ public class ModelModule implements DashModule<ModelModule.Data> {
 
 		var outBlockModels = new IntIntList(new ArrayList<>(blockModels.size()));
 
+		final AtomicInteger uncacheableBlockModels = new AtomicInteger();
+
 		task.doForEach(blockModels, (state, model) -> {
 			if (model == null) return;
 
@@ -63,19 +66,20 @@ public class ModelModule implements DashModule<ModelModule.Data> {
 				final int modelPtr = factory.add(model);
 				outBlockModels.put(factory.add(state), modelPtr);
 			} catch (RuntimeException e) {
-				if (outBlockModels.list().size() < 3) {
-					StringBuilder chain = new StringBuilder();
-					Throwable t = e;
-					while (t != null && chain.length() < 1000) {
-						chain.append(t.getClass().getName()).append(": ").append(t.getMessage()).append(" <- ");
-						t = t.getCause();
-					}
-					DashLoader.LOG.warn("Skipping uncacheable model {} -> {}: {}", state, model == null ? "null" : model.getClass().getName(), chain);
+				// Name the first few so users can tell which mod is affected.
+				if (uncacheableBlockModels.getAndIncrement() < 3) {
+					DashLoader.LOG.warn("Skipping uncacheable block model {} ({}): {}",
+							state, model.getClass().getName(), e.getMessage());
 				}
 				// states without resolvable models (e.g. missing) are filled by vanilla on LOAD
 			}
 		});
 
+		if (uncacheableBlockModels.get() > 0) {
+			// A partial cache would render those states as missing, so let vanilla load all.
+			DashLoader.LOG.warn("{} block models could not be cached, model caching is skipped for this cache", uncacheableBlockModels.get());
+			return new Data(new IntIntList(new ArrayList<>()));
+		}
 		DashLoader.LOG.info("saved {} blockstate models", outBlockModels.list().size());
 		return new Data(outBlockModels);
 	}
