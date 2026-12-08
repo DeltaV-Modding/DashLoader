@@ -23,7 +23,7 @@ public class ConfigHandler {
 
 	static {
 		for (Option value : Option.values()) {
-			OPTION_ACTIVE.put(value, value != Option.CACHE_MODEL_LOADER);
+			OPTION_ACTIVE.put(value, true);
 		}
 	}
 

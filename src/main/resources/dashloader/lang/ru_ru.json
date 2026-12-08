@@ -1,7 +1,7 @@
 {
   "config.CACHE_FONT": "Кэш шрифтов",
   "config.CACHE_FONT.tooltip": "Кэширует шрифты и их изображения",
-  "config.CACHE_MODEL_LOADER": "Кэш загрузчика моделей (WIP)",
+  "config.CACHE_MODEL_LOADER": "Кэш загрузчика моделей",
   "config.CACHE_MODEL_LOADER.tooltip": "Кэширует BakedModels, позволяя игре загружаться очень быстро",
   "config.CACHE_SPLASH_TEXT": "Кэш заставок",
   "config.CACHE_SPLASH_TEXT.tooltip": "Кэширует тексты заставок с главного экрана",
