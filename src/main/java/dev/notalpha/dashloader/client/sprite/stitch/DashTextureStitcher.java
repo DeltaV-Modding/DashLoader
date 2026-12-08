@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public class DashTextureStitcher<T extends Stitcher.Entry> extends Stitcher<T> {
 	@Nullable
@@ -23,7 +22,7 @@ public class DashTextureStitcher<T extends Stitcher.Entry> extends Stitcher<T> {
 		super(maxWidth, maxHeight, mipLevel, anisotropy);
 		this.data = data;
 		this.remainingSlots = data == null ? 0 : data.slots.size();
-		this.padding = 1 << mipLevel << Mth.clamp(anisotropy - 1, 0, 4);
+		this.padding = 1 << mipLevel << Math.clamp(anisotropy - 1, 0, 4);
 	}
 
 	@Override
@@ -189,7 +188,7 @@ public class DashTextureStitcher<T extends Stitcher.Entry> extends Stitcher<T> {
 			return this.maxWidth == maxWidth
 					&& this.maxHeight == maxHeight
 					&& this.mipLevel == mipLevel
-					&& this.padding == (1 << mipLevel << Mth.clamp(anisotropy - 1, 0, 4));
+					&& this.padding == (1 << mipLevel << Math.clamp(anisotropy - 1, 0, 4));
 		}
 	}
 }

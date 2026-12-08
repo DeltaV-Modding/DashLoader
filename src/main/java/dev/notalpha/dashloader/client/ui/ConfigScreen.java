@@ -28,7 +28,7 @@ public class ConfigScreen extends Screen {
 	public void init() {
 		initConfigWidget();
 
-		this.addRenderableOnly(new StringWidget(0, 10, this.width, this.font.lineHeight / 2, Component.nullToEmpty(translations.get("config.title")), this.font));
+		this.addRenderableWidget(new StringWidget(0, 10, this.width, this.font.lineHeight / 2, Component.nullToEmpty(translations.get("config.title")), this.font));
 		this.addRenderableWidget(configWidget).update();
 
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.gui.setScreen(this.parent)).bounds(this.width / 2 - 154, this.height - 28, 150, 20).build());

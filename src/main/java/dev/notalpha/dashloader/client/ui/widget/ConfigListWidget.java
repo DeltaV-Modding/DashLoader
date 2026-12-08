@@ -69,10 +69,10 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 	}
 
 	public void update() {
-		this.children().forEach(dev.notalpha.dashloader.client.ui.widget.ConfigListWidget.Entry::update);
+		this.children().forEach(Entry::update);
 	}
 
-	abstract class Entry extends ContainerObjectSelectionList.Entry<dev.notalpha.dashloader.client.ui.widget.ConfigListWidget.Entry> {
+	abstract class Entry extends ContainerObjectSelectionList.Entry<Entry> {
 		public Component label;
 
 		Entry(String label) {
@@ -83,15 +83,14 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 		}
 	}
 
-	class CategoryEntry extends dev.notalpha.dashloader.client.ui.widget.ConfigListWidget.Entry {
+	class CategoryEntry extends Entry {
 		CategoryEntry(String label) {
 			super(label);
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+		public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
 			final var textRenderer = ConfigListWidget.this.minecraft.font;
-			int entryWidth = this.getWidth();
 			int entryHeight = this.getHeight();
 			context.text(
 					textRenderer,
@@ -114,7 +113,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 		}
 	}
 
-	abstract class ConfigEntry<T> extends dev.notalpha.dashloader.client.ui.widget.ConfigListWidget.Entry {
+	abstract class ConfigEntry<T> extends Entry {
 		static final Component RESET_TEXT = Component.translatable("controls.reset");
 		protected final T defaultValue;
 		public AbstractWidget widget;
@@ -132,7 +131,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 				this.tooltip = Tooltip.create(Component.nullToEmpty(translations.get(label + ".tooltip")));
 			}
 
-			this.resetButton = new Button.Builder(RESET_TEXT, button -> {
+			this.resetButton = Button.builder(RESET_TEXT, button -> {
 				this.value = this.defaultValue;
 				this.updateWidgetText();
 				ConfigListWidget.this.update();
@@ -140,7 +139,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 		}
 
 		@Override
-		public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+		public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
 			int x = this.getX();
 			int y = this.getY();
 			int entryWidth = this.getWidth();
@@ -155,9 +154,9 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 			);
 
 			this.widget.setPosition(x + entryWidth - INPUT_FIELD_WIDTH - RESET_BUTTON_WIDTH - 5, y - 2);
-			this.widget.extractRenderState(context, mouseX, mouseY, tickDelta);
+			this.widget.extractRenderState(context);
 			this.resetButton.setPosition(x + entryWidth - RESET_BUTTON_WIDTH, y - 2);
-			this.resetButton.extractRenderState(context, mouseX, mouseY, tickDelta);
+			this.resetButton.extractRenderState(context);
 		}
 
 		@Override
@@ -190,7 +189,7 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 		BoolConfigEntry(String label, boolean value, boolean defaultValue, BooleanConsumer saveCallback) {
 			super(label, value, defaultValue, saveCallback);
 
-			this.widget = new Button.Builder(CommonComponents.optionStatus(this.value), button -> {
+			this.widget = Button.builder(CommonComponents.optionStatus(this.value), button -> {
 				this.value = !(boolean) this.value;
 				updateWidgetText();
 				ConfigListWidget.this.update();
