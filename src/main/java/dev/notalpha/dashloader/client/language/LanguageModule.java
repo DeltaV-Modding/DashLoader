@@ -11,6 +11,7 @@ import dev.notalpha.dashloader.config.ConfigHandler;
 import dev.notalpha.dashloader.config.Option;
 import dev.notalpha.taski.builtin.StepTask;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +52,13 @@ public class LanguageModule implements DashModule<LanguageModule.Data> {
 	@Override
 	public Data save(RegistryWriter writer, StepTask task) {
 		ObjectObjectList<String, Translations> staged = SAVE.get(CacheStatus.SAVE);
-		return new Data(staged == null ? new ObjectObjectList<>() : staged);
+		if (staged == null) {
+			return new Data(new ObjectObjectList<>());
+		}
+		// A language can still load on the client thread while this one measures and writes.
+		synchronized (staged) {
+			return new Data(new ObjectObjectList<>(new ArrayList<>(staged.list())));
+		}
 	}
 
 	@Override
