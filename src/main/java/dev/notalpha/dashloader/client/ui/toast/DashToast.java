@@ -22,7 +22,8 @@ public class DashToast implements Toast {
 	private final Random random = new Random();
 	@Nullable
 	private final String fact = HahaManager.getFact();
-	private List<Line> lines = new ArrayList<>();
+	private final List<Line> lines = new ArrayList<>();
+	private final List<Line> prioLines = new ArrayList<>();
 	private long oldTime = System.currentTimeMillis();
 	private float progress = 0;
 	private Color progressColor = DrawerUtil.getProgressColor(progress);
@@ -88,20 +89,13 @@ public class DashToast implements Toast {
 		final int height = this.getHeight();
 		final int barY = height - PROGRESS_BAR_HEIGHT;
 
-		// Tick progress
-		List<Line> newList = new ArrayList<>();
-		List<Line> newListPrio = new ArrayList<>();
+		// Priority lines go last so they draw on top
 		long currentTime = System.currentTimeMillis();
-		for (Line line : this.lines) {
-			if (line.tick(width, height, progress, (currentTime - this.oldTime) / 17f)) {
-				newListPrio.add(line);
-			} else {
-				newList.add(line);
-			}
-		}
+		float delta = (currentTime - this.oldTime) / 17f;
+		this.prioLines.clear();
+		this.lines.removeIf(line -> line.tick(width, height, progress, delta) && this.prioLines.add(line));
+		this.lines.addAll(this.prioLines);
 		this.oldTime = currentTime;
-		this.lines = newList;
-		this.lines.addAll(newListPrio);
 
 		// Clip everything to the toast bounds (lines and glow would
 		// otherwise spill over the toast edges onto the screen).
@@ -169,8 +163,8 @@ public class DashToast implements Toast {
 			// Move the values
 			this.x += (float) (speedBoost * (0.8 + (2.5 * progress))) * delta;
 
-			// Check if not visible. Lines are kept inside the toast so no scissor is needed.
-			if (x > screenWidth || x + width < 0 || x + width > screenWidth) {
+			// Respawn only when fully outside, the scissor clips the rest
+			if (x > screenWidth || x + width < 0) {
 				// Randomize position
 				this.x = -width;
 				this.y = screenHeight * DashToast.this.random.nextFloat();

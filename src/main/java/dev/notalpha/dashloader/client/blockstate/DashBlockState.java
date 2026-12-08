@@ -5,12 +5,11 @@ import dev.notalpha.dashloader.api.registry.RegistryReader;
 import dev.notalpha.dashloader.api.registry.RegistryWriter;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.client.render.model.BlockStateManagers;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 
 import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -19,6 +18,9 @@ public final class DashBlockState implements DashObject<BlockState, BlockState> 
 	// The linear scan this replaces ran once per cached blockstate, so a save
 	// cost O(sum of N^2) BlockState.equals over all possible states.
 	private static final Map<Block, Map<BlockState, Integer>> STATE_INDEX = new ConcurrentHashMap<>();
+
+	// Item frame fake states are not registered blocks, stored as pos < 0.
+	private static final int NO_OWNER = -1;
 
 	public final int owner;
 	public final int pos;
@@ -29,6 +31,13 @@ public final class DashBlockState implements DashObject<BlockState, BlockState> 
 	}
 
 	public DashBlockState(BlockState blockState, RegistryWriter writer) {
+		int fake = fakeIndex(blockState);
+		if (fake >= 0) {
+			this.owner = NO_OWNER;
+			this.pos = -1 - fake;
+			return;
+		}
+
 		Block block = blockState.getBlock();
 		Map<BlockState, Integer> index = STATE_INDEX.computeIfAbsent(block, DashBlockState::indexOf);
 		Integer found = index.get(blockState);
@@ -42,6 +51,18 @@ public final class DashBlockState implements DashObject<BlockState, BlockState> 
 		this.pos = found;
 	}
 
+	// glow * 2 + map, or -1 for a regular state.
+	private static int fakeIndex(BlockState state) {
+		for (int i = 0; i < 4; i++) {
+			if (state == fakeState(i)) return i;
+		}
+		return -1;
+	}
+
+	private static BlockState fakeState(int index) {
+		return BlockStateManagers.getStateForItemFrame(index >= 2, (index & 1) == 1);
+	}
+
 	private static Map<BlockState, Integer> indexOf(Block block) {
 		var states = block.getStateManager().getStates();
 		Map<BlockState, Integer> index = new HashMap<>(states.size() * 2);
@@ -53,6 +74,9 @@ public final class DashBlockState implements DashObject<BlockState, BlockState> 
 
 	@Override
 	public BlockState export(final RegistryReader reader) {
+		if (this.pos < 0) {
+			return fakeState(-1 - this.pos);
+		}
 		final Identifier id = reader.get(this.owner);
 		return Registries.BLOCK.get(id).getStateManager().getStates().get(this.pos);
 	}

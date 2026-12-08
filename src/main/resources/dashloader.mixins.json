@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "accessor.BitmapFontAccessor",
+    "accessor.AffineTransformationAccessor",
     "accessor.BitmapFontGlyphAccessor",
     "accessor.FilterMapAccessor",
     "accessor.FontManagerProviderIndexAccessor",
