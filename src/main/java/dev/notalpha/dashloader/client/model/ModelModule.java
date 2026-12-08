@@ -15,6 +15,7 @@ import dev.notalpha.dashloader.config.Option;
 import dev.notalpha.taski.builtin.StepTask;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,14 +26,14 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Model caching for the 1.21.5+ model system ({@link BlockStateModel}).
  * <p>
- * SAVE: {@link dev.notalpha.dashloader.mixin.option.cache.model.BakedModelManagerMixin} captures the
- * fully baked {@code Map<BlockState, BlockStateModel>} from {@code BakedModelManager.upload}.
+ * SAVE: {@link dev.notalpha.dashloader.mixin.option.cache.model.ModelManagerMixin} captures the
+ * fully baked {@code Map<BlockState, BlockStateModel>} from {@code ModelManager.apply}.
  * Every model is stored by its resolved parts; weighted models keep all variants so vanilla
  * random picking is preserved. Multipart models resolve deterministically per state, so they
  * flatten into plain part lists, no selector caching needed.
  * <p>
  * LOAD: {@link dev.notalpha.dashloader.mixin.option.cache.model.BlockStatesLoaderMixin} shortcuts
- * {@code BlockStatesLoader.load} with {@link DashBlockStateModel.DashUnbakedGrouped} wrappers,
+ * {@code BlockStateModelLoader.loadBlockStates} with {@link DashBlockStateModel.DashUnbakedGrouped} wrappers,
  * so the vanilla bake pipeline runs without any JSON parsing.
  */
 public class ModelModule implements DashModule<ModelModule.Data> {
@@ -54,6 +55,8 @@ public class ModelModule implements DashModule<ModelModule.Data> {
 
 		var outBlockModels = new IntIntList(new ArrayList<>(blockModels.size()));
 
+		final AtomicInteger uncacheableBlockModels = new AtomicInteger();
+
 		task.doForEach(blockModels, (state, model) -> {
 			if (model == null) return;
 
@@ -62,11 +65,20 @@ public class ModelModule implements DashModule<ModelModule.Data> {
 				// constructs the DashObject itself - never pass DashObjects here.
 				final int modelPtr = factory.add(model);
 				outBlockModels.put(factory.add(state), modelPtr);
-			} catch (RuntimeException ignored) {
-				// states without resolvable models (e.g. missing) are filled by vanilla on LOAD
+			} catch (RuntimeException e) {
+				// Name the first few so users can tell which mod is affected.
+				if (uncacheableBlockModels.getAndIncrement() < 3) {
+					DashLoader.LOG.warn("Skipping uncacheable block model {} ({}): {}",
+							state, model.getClass().getName(), e.getMessage());
+				}
 			}
 		});
 
+		if (uncacheableBlockModels.get() > 0) {
+			// A partial cache would render those states as missing, so let vanilla load all.
+			DashLoader.LOG.warn("{} block models could not be cached, model caching is skipped for this cache", uncacheableBlockModels.get());
+			return new Data(new IntIntList(new ArrayList<>()));
+		}
 		DashLoader.LOG.info("saved {} blockstate models", outBlockModels.list().size());
 		return new Data(outBlockModels);
 	}

@@ -63,4 +63,15 @@ class OptionLanguageTest {
 
 		return false;
 	}
+
+	// Regression: the model cache shipped as "(WIP)" and off by default.
+	@Test
+	void noOptionIsMarkedWorkInProgress() throws IOException {
+		for (String lang : new String[]{"en_us", "lol_us", "pt_br", "rpr", "ru_ru", "sv_se", "tt_ru", "uk_ua"}) {
+			try (InputStream in = OptionLanguageTest.class.getResourceAsStream("/dashloader/lang/" + lang + ".json")) {
+				String json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+				assertTrue(!json.contains("(WIP)"), lang + " still marks an option as WIP");
+			}
+		}
+	}
 }
