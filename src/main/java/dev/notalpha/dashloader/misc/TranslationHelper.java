@@ -25,14 +25,18 @@ public class TranslationHelper {
 
 	private void loadLang(String langCode) {
 		this.langCode = langCode;
+		this.translations.clear();
+		// English first, so untranslated keys still read as text.
+		load("en_us");
+		if (!"en_us".equals(langCode)) {
+			load(langCode);
+		}
+	}
+
+	private void load(String langCode) {
 		var stream = this.getClass().getClassLoader().getResourceAsStream("dashloader/lang/" + langCode + ".json");
 		if (stream != null) {
 			Language.loadFromJson(stream, this.translations::put);
-		} else {
-			stream = this.getClass().getClassLoader().getResourceAsStream("dashloader/lang/en_us.json");
-			if (stream != null) {
-				Language.loadFromJson(stream, this.translations::put);
-			}
 		}
 	}
 

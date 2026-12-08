@@ -1,22 +1,14 @@
 # Fixes
 
-- Sprite metadata is preserved through the cache, so the GUI nine-slice definition of item tooltips is no longer lost and tooltips render with their proper frame again
-- `Piece` fragment budget: nested fragments were sized against the total remaining size instead of the remainder, which let them exceed their allowance by up to 41%
-- `DashImage.export` copied sprite pixels out of the decompression buffer instead of pointing into memory that is released immediately after
-- Mipmap generation converts between the internal and the texel color format instead of copying raw integers
-- `AffineTransformation` equality and hash code now match vanilla again, they previously compared by identity after mixin merging
-- Model cache: resolved sprites are bound to the atlas they were resolved against, so switching resource packs no longer leaves stale sprites behind that render black
-- Model cache: identical block states share one model group again instead of every state getting its own group
-- Compression scratch buffer is reused across writes and sized from the actual Zstd bound
+- Fixed the startup crash "ModList.get() is null" while mods load
+- Unifont glyphs are cached again, their accessors were never registered
+- Translation cache: a language loading while the cache is written no longer makes the whole save fail
+- Model cache: item frame and glow item frame models are cached instead of skipped, they rendered as missing after a cached load
+- Model cache: if any model cannot be cached, vanilla loads all models instead of leaving those states with the missing model
+- Config screen: languages without a translation for an entry fall back to English instead of showing the raw key
+- Caching toast: background lines no longer vanish before they leave the toast
+- Caching toast: no longer allocates two lists per frame
 
-# Features
+# Changes
 
-- Glyph map of a font is computed once and reused for all cached glyphs
-- Numeric config options can be typed directly in the config screen
-- Cached language data via `ClientLanguageMixin`
-
-# Internal
-
-- Model cache (`CACHE_MODEL_LOADER`) is marked as work in progress and is disabled by default, enabling it manually still works
-- Minimum fragment size per thread raised from 4 MB to 20 MB
-- Removed the redundant resource reload hook from `MinecraftClient`
+- Model cache is no longer marked as work in progress and is enabled by default

@@ -1,6 +1,6 @@
 package dev.notalpha.dashloader.platform;
 
-import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 
@@ -12,7 +12,7 @@ import java.util.List;
  *
  * <p>NeoForge equivalents used:
  * <ul>
- *   <li>Mod list / versions: {@link ModList}</li>
+ *   <li>Mod list / versions: {@link LoadingModList}, ModList is still null while mixins and the config load</li>
  *   <li>Config dir: {@link FMLPaths#CONFIGDIR}</li>
  *   <li>Dev environment: inverted {@link FMLEnvironment#production}</li>
  * </ul>
@@ -29,8 +29,10 @@ public final class LoaderAdapter {
 	 * Returns the version string for the given mod id, or {@code "unknown"} if not present.
 	 */
 	public static String getModVersion(String modId) {
-		return ModList.get().getModContainerById(modId)
-				.map(container -> container.getModInfo().getVersion().toString())
+		return LoadingModList.get().getMods().stream()
+				.filter(info -> info.getModId().equals(modId))
+				.map(info -> info.getVersion().toString())
+				.findFirst()
 				.orElse("unknown");
 	}
 
@@ -38,13 +40,13 @@ public final class LoaderAdapter {
 	 * Returns all loaded mods as (id, version, name) tuples.
 	 */
 	public static List<ModInfo> getAllMods() {
-		return ModList.get().getMods().stream()
+		return LoadingModList.get().getMods().stream()
 				.map(info -> new ModInfo(info.getModId(), info.getVersion().toString(), info.getDisplayName()))
 				.toList();
 	}
 
 	public static boolean isModLoaded(String modId) {
-		return ModList.get().isLoaded(modId);
+		return LoadingModList.get().getMods().stream().anyMatch(info -> info.getModId().equals(modId));
 	}
 
 	public static Path getConfigDir() {
