@@ -243,12 +243,20 @@ public class ConfigListWidget extends ContainerObjectSelectionList<ConfigListWid
 				ConfigListWidget.this.update();
 			}
 
+			static double clampNormalized(double value) {
+				return Math.max(0.0, Math.min(1.0, value));
+			}
+
+			static double sliderValue(double normalized, double min, double max) {
+				return Math.max(min, Math.min(max, clampNormalized(normalized) * (max - min) + min));
+			}
+
 			public double getValue() {
-				return this.value * (max - min) + min;
+				return sliderValue(this.value, this.min, this.max);
 			}
 
 			public void setValue(double value) {
-				this.value = value;
+				this.value = clampNormalized(value);
 				updateMessage();
 				applyValue();
 			}
