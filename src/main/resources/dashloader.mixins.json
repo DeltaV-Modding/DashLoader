@@ -40,6 +40,7 @@
     "accessor.WeightedBakedModelEntryAccessor",
     "accessor.ZipResourcePackAccessor",
     "main.BootstrapMixin",
+    "main.ForgeLoadingOverlayMixin",
     "main.KeyboardMixin",
     "main.MainMixin",
     "main.MinecraftClientMixin",
