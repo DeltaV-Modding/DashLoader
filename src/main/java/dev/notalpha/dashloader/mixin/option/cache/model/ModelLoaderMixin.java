@@ -54,11 +54,13 @@ public abstract class ModelLoaderMixin {
 
 	@Shadow @Final private Map<Identifier, BakedModel> bakedModels;
 
-	@Inject(
+	// Forge does not allow @Inject in the middle of a constructor
+	@Redirect(
 			method = "<init>",
-			at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=static_definitions", shift = At.Shift.AFTER)
+			at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=static_definitions")
 	)
-	private void injectLoadedModels(BlockColors blockColors, Profiler profiler, Map<Identifier, JsonUnbakedModel> jsonUnbakedModels, Map<Identifier, List<ModelLoader.SourceTrackedData>> blockStates, CallbackInfo ci) {
+	private void injectLoadedModels(Profiler profiler, String section) {
+		profiler.swap(section);
 		ModelModule.MODELS_LOAD.visit(CacheStatus.LOAD, dashModels -> {
 			int total = dashModels.size();
 			this.unbakedModels.keySet().forEach(dashModels::remove);
