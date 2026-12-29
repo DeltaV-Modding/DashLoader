@@ -21,6 +21,7 @@ import dev.quantumfusion.dashloader.def.data.model.DashModel;
 import dev.quantumfusion.dashloader.def.data.model.components.DashBakedQuad;
 import dev.quantumfusion.dashloader.def.data.model.predicates.DashPredicate;
 import dev.quantumfusion.dashloader.def.fallback.model.DashMissingDashModel;
+import dev.quantumfusion.dashloader.def.util.CacheFiles;
 import dev.quantumfusion.dashloader.def.util.TimeUtil;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -121,7 +122,12 @@ public class DashLoader {
 			metadata.setResourcePackHash(resourcePacks);
 			DashLoaderCore.IO.setSubCacheArea(metadata.resourcePacks);
 			LOGGER.info("Reloading DashLoader. [mod-hash: {}] [resource-hash: {}]", metadata.modInfo, metadata.resourcePacks);
-			if (DashLoaderCore.IO.cacheExists()) {
+			final Path cacheDir = DASH_CACHE_FOLDER.resolve("mods-" + metadata.modInfo).resolve(metadata.modInfo).resolve(metadata.resourcePacks);
+			final boolean complete = CacheFiles.isComplete(cacheDir);
+			if (!complete && DashLoaderCore.IO.cacheExists()) {
+				DashLoaderCore.IO.clearCache();
+			}
+			if (complete) {
 				this.setStatus(Status.READ);
 				loadDashCache();
 			} else {
