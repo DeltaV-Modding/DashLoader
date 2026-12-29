@@ -15,7 +15,6 @@ import dev.notalpha.dashloader.registry.RegistryReaderImpl;
 import dev.notalpha.dashloader.registry.RegistryWriterImpl;
 import dev.notalpha.dashloader.registry.data.StageData;
 import dev.notalpha.taski.builtin.StepTask;
-import net.fabricmc.loader.api.FabricLoader;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.Nullable;
 

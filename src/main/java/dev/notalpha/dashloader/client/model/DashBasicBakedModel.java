@@ -10,7 +10,9 @@ import dev.notalpha.dashloader.client.model.components.DashBakedQuadCollection;
 import dev.notalpha.dashloader.client.model.components.DashModelOverrideList;
 import dev.notalpha.dashloader.client.model.components.DashModelTransformation;
 import dev.notalpha.dashloader.client.sprite.DashSprite;
+import dev.notalpha.dashloader.api.registry.RegistryAddException;
 import dev.notalpha.dashloader.mixin.accessor.BasicBakedModelAccessor;
+import dev.notalpha.dashloader.mixin.accessor.ForgeRenderTypesAccessor;
 import dev.quantumfusion.hyphen.scan.annotations.DataNullable;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BasicBakedModel;
@@ -57,6 +59,11 @@ public final class DashBasicBakedModel implements DashObject<BasicBakedModel, Da
 
 	public DashBasicBakedModel(BasicBakedModel basicBakedModel, RegistryWriter writer) {
 		BasicBakedModelAccessor access = ((BasicBakedModelAccessor) basicBakedModel);
+
+		if (((ForgeRenderTypesAccessor) basicBakedModel).getBlockRenderTypes() != null) {
+			// The render type of the model file is not cached, vanilla loading keeps it
+			throw new RegistryAddException(BasicBakedModel.class, basicBakedModel);
+		}
 
 		Random random = Random.create();
 		this.quads = writer.add(new BakedQuadCollection(basicBakedModel.getQuads(null, null, random)));

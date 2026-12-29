@@ -1,54 +1,42 @@
 plugins {
-    // Publishing
-    id 'com.matthewprenger.cursegradle' version '1.4.0'
-    id "com.modrinth.minotaur" version "2.+"
-
-    id 'fabric-loom' version '1.17.10'
+    id 'dev.architectury.loom' version '1.11.454'
 }
 
-
-base { archivesName.set(project.archives_base_name) }
 version = project.mod_version
 group = project.maven_group
+base { archivesName.set(project.archives_base_name) }
 
 repositories {
     mavenCentral()
     // Hyphen and Taski are vendored here, their maven hosts are gone
     flatDir { dirs 'libs' }
-    maven {
-        name = "Terraformers"
-        url = "https://maven.terraformersmc.com/"
-        content { includeGroup "com.terraformersmc" }
-    }
-    maven {
-        name = "Nucleoid"
-        url = "https://maven.nucleoid.xyz/"
-    }
+    maven { url "https://maven.minecraftforge.net/" }
 }
 
 loom {
+    silentMojangMappingsLicense()
     accessWidenerPath = file("src/main/resources/dashloader.accesswidener")
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = "dashloader-refmap.json"
+    }
+    forge {
+        convertAccessWideners = true
+        mixinConfig "dashloader.mixins.json"
+    }
 }
 
 dependencies {
     // To change the versions see the gradle.properties file
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    forge "net.minecraftforge:forge:${project.forge_version}"
 
-    // TODO jákob if you need modmenu uncomment this and in gradle.properties - !alpha
-    // modImplementation "com.terraformersmc:modmenu:$project.modmenu_version"
-
-    implementation "dev.quantumfusion:Hyphen:0.4.0-rc.3"
-    include "dev.quantumfusion:Hyphen:0.4.0-rc.3"
-
-    implementation "dev.notalpha:Taski:2.1.0"
-    include "dev.notalpha:Taski:2.1.0"
-
-    implementation 'com.github.luben:zstd-jni:1.5.2-2'
-    include 'com.github.luben:zstd-jni:1.5.2-2'
-
-    modCompileOnly fabricApi.module("fabric-renderer-indigo", project.fabric_version)
+    for (lib in ["dev.quantumfusion:Hyphen:0.4.0-rc.3", "dev.notalpha:Taski:2.1.0", "com.github.luben:zstd-jni:1.5.2-2"]) {
+        implementation lib
+        forgeRuntimeLibrary lib
+        include lib
+    }
 
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
@@ -64,70 +52,22 @@ test {
 processResources {
     inputs.property "version", project.version
 
-    filesMatching("fabric.mod.json") {
+    filesMatching("META-INF/mods.toml") {
         expand "version": project.version
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    it.options.encoding = "UTF-8"
-
-    it.options.release = 17
-}
-
 java {
-    //include sources in maven publish
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
     withSourcesJar()
 }
 
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+}
+
 jar {
-    from("LICENSE") {
+    from("LICENCE") {
         rename { "${it}_${project.archives_base_name}" }
     }
 }
-
-// Publishing
-modrinth {
-    token = project.hasProperty("modrinthApiKey") ? project.modrinthApiKey : ""
-    projectId = '1XO4s9ml'
-    changelog = file("changelog.md").getText()
-    versionNumber = project.version
-    versionName = "$project.version".split("\\+")[0] + " for $project.minecraft_version"
-    uploadFile = remapJar
-    versionType = "beta"
-    gameVersions = ['1.20', '1.20.1']
-    loaders = ['fabric', 'quilt']
-}
-
-curseforge {
-    apiKey = project.hasProperty("curseForgeApiKey") ? project.curseForgeApiKey : ""
-    project {
-        id = '472772'
-        changelogType = "markdown"
-        changelog = file("changelog.md")
-        releaseType = 'beta'
-
-        addGameVersion "1.20"
-        addGameVersion "1.20.1"
-        addGameVersion "Fabric"
-        addGameVersion "Quilt"
-        addGameVersion "Java 17"
-
-        mainArtifact(remapJar) {
-            displayName = "$project.version".split("\\+")[0] + " for $project.minecraft_version"
-        }
-    }
-    options {
-        forgeGradleIntegration = false
-    }
-}
-
-tasks.register("publishMod") {
-    dependsOn 'modrinth'
-    dependsOn 'curseforge'
-}
-
-tasks.register("getVersion") {
-    print("$project.version")
-}
-

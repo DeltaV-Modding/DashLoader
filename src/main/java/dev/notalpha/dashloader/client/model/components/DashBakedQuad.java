@@ -18,23 +18,25 @@ public final class DashBakedQuad implements DashObject<BakedQuad, DashBakedQuad.
 	public final int colorIndex;
 	public final Direction face;
 	public final boolean shade;
+	public final boolean ambientOcclusion;
 	public final int sprite;
 
 	public DashBakedQuad(int[] vertexData, int colorIndex, Direction face, boolean shade,
-						 int sprite) {
+						 boolean ambientOcclusion, int sprite) {
 		this.vertexData = vertexData;
 		this.colorIndex = colorIndex;
 		this.face = face;
 		this.shade = shade;
+		this.ambientOcclusion = ambientOcclusion;
 		this.sprite = sprite;
 	}
 
 	public DashBakedQuad(BakedQuad bakedQuad, RegistryWriter writer) {
-		this(bakedQuad.getVertexData(), bakedQuad.getColorIndex(), bakedQuad.getFace(), bakedQuad.hasShade(), writer.add(bakedQuad.getSprite()));
+		this(bakedQuad.getVertexData(), bakedQuad.getColorIndex(), bakedQuad.getFace(), bakedQuad.hasShade(), bakedQuad.hasAmbientOcclusion(), writer.add(bakedQuad.getSprite()));
 	}
 
 	public DazyImpl export(RegistryReader handler) {
-		return new DazyImpl(this.vertexData, this.colorIndex, this.face, this.shade, handler.get(this.sprite));
+		return new DazyImpl(this.vertexData, this.colorIndex, this.face, this.shade, this.ambientOcclusion, handler.get(this.sprite));
 	}
 
 	@Override
@@ -46,6 +48,7 @@ public final class DashBakedQuad implements DashObject<BakedQuad, DashBakedQuad.
 
 		if (colorIndex != that.colorIndex) return false;
 		if (shade != that.shade) return false;
+		if (ambientOcclusion != that.ambientOcclusion) return false;
 		if (sprite != that.sprite) return false;
 		if (!Arrays.equals(vertexData, that.vertexData)) return false;
 		return face == that.face;
@@ -57,6 +60,7 @@ public final class DashBakedQuad implements DashObject<BakedQuad, DashBakedQuad.
 		result = 31 * result + colorIndex;
 		result = 31 * result + face.hashCode();
 		result = 31 * result + (shade ? 1 : 0);
+		result = 31 * result + (ambientOcclusion ? 1 : 0);
 		result = 31 * result + sprite;
 		return result;
 	}
@@ -66,20 +70,22 @@ public final class DashBakedQuad implements DashObject<BakedQuad, DashBakedQuad.
 		public final int colorIndex;
 		public final Direction face;
 		public final boolean shade;
+		public final boolean ambientOcclusion;
 		public final DashSprite.DazyImpl sprite;
 
-		public DazyImpl(int[] vertexData, int colorIndex, Direction face, boolean shade, DashSprite.DazyImpl sprite) {
+		public DazyImpl(int[] vertexData, int colorIndex, Direction face, boolean shade, boolean ambientOcclusion, DashSprite.DazyImpl sprite) {
 			this.vertexData = vertexData;
 			this.colorIndex = colorIndex;
 			this.face = face;
 			this.shade = shade;
+			this.ambientOcclusion = ambientOcclusion;
 			this.sprite = sprite;
 		}
 
 		@Override
 		protected BakedQuad resolve(Function<SpriteIdentifier, Sprite> spriteLoader) {
 			Sprite sprite = this.sprite.get(spriteLoader);
-			return new BakedQuad(vertexData, colorIndex, face, sprite, shade);
+			return new BakedQuad(vertexData, colorIndex, face, sprite, shade, ambientOcclusion);
 		}
 	}
 }

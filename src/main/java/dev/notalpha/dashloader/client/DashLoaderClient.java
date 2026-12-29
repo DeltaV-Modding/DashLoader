@@ -20,7 +20,6 @@ import dev.notalpha.dashloader.client.splash.SplashModule;
 import dev.notalpha.dashloader.client.sprite.DashImage;
 import dev.notalpha.dashloader.client.sprite.DashSprite;
 import dev.notalpha.dashloader.client.sprite.SpriteStitcherModule;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.render.model.json.AndMultipartModelSelector;
 import net.minecraft.client.render.model.json.MultipartModelSelector;
 import net.minecraft.client.render.model.json.OrMultipartModelSelector;
@@ -30,7 +29,6 @@ import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.util.Identifier;
 
 import java.nio.file.Path;
-import java.util.List;
 
 public class DashLoaderClient implements DashEntrypoint {
 	public static final Cache CACHE;
@@ -38,11 +36,7 @@ public class DashLoaderClient implements DashEntrypoint {
 
 	static {
 		CacheFactory cacheManagerFactory = CacheFactory.create();
-		List<DashEntrypoint> entryPoints = FabricLoader.getInstance().getEntrypoints("dashloader", DashEntrypoint.class);
-		for (DashEntrypoint entryPoint : entryPoints) {
-			entryPoint.onDashLoaderInit(cacheManagerFactory);
-		}
-
+		new DashLoaderClient().onDashLoaderInit(cacheManagerFactory);
 		CACHE = cacheManagerFactory.build(Path.of("./dashloader-cache/client/"));
 	}
 
