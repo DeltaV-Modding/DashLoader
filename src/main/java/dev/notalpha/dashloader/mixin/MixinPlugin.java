@@ -1,5 +1,6 @@
 package dev.notalpha.dashloader.mixin;
 
+import dev.notalpha.dashloader.Platform;
 import dev.notalpha.dashloader.api.config.ConfigHandler;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -22,7 +23,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		return ConfigHandler.shouldApplyMixin(mixinClassName);
+		return Platform.isClient() && ConfigHandler.shouldApplyMixin(mixinClassName);
 	}
 
 	@Override

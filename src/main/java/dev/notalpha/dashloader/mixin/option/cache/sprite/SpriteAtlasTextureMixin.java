@@ -1,13 +1,13 @@
 package dev.notalpha.dashloader.mixin.option.cache.sprite;
 
 import dev.notalpha.dashloader.Cache;
-import dev.notalpha.dashloader.DashLoader;
 import dev.notalpha.dashloader.client.model.fallback.FakeTextureStitcher;
 import dev.notalpha.dashloader.client.sprite.AtlasData;
 import dev.notalpha.dashloader.client.sprite.SpriteModule;
 import dev.notalpha.dashloader.misc.duck.SpriteInfoDuck;
 import dev.notalpha.dashloader.mixin.accessor.SpriteAccessor;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
+import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureStitcher;
@@ -21,14 +21,16 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
-import java.util.Queue;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -95,30 +97,40 @@ public class SpriteAtlasTextureMixin {
 		});
 	}
 
-	@Inject(
-			method = "method_18160*",
+	@ModifyVariable(
+			method = "loadSprites(Lnet/minecraft/resource/ResourceManager;Ljava/util/Set;)Ljava/util/Collection;",
 			at = @At(value = "HEAD"),
-			cancellable = true
+			argsOnly = true
 	)
-	private void loadSpriteInfo(Identifier identifier, ResourceManager resourceManager, Queue<Sprite.Info> queue, CallbackInfo ci) {
-		if (this.data != null) {
-			MutablePair<Sprite, Sprite.Info> entry = this.cachedSprites.get(identifier);
-			if (entry != null) {
-				Sprite cached = entry.left;
-				// lets hope animations are not important
-				Sprite.Info info = new Sprite.Info(identifier, cached.getWidth(), cached.getHeight(), AnimationResourceMetadata.EMPTY);
-				((SpriteInfoDuck) (Object) info).setCached(cached);
-				entry.right = info;
-
-				// Add to minecraft queue
-				queue.add(info);
-				ci.cancel();
-			} else {
-				DashLoader.LOG.warn("Could not find cached sprite {}. This may cause huge visual issues and/or NPE.", identifier);
-			}
+	private Set<Identifier> skipCachedSprites(Set<Identifier> ids) {
+		if (this.data == null) {
+			return ids;
 		}
+		Set<Identifier> uncached = new HashSet<>(ids);
+		uncached.removeAll(this.cachedSprites.keySet());
+		return uncached;
 	}
 
+	@Inject(
+			method = "loadSprites(Lnet/minecraft/resource/ResourceManager;Ljava/util/Set;)Ljava/util/Collection;",
+			at = @At(value = "RETURN")
+	)
+	private void addCachedSprites(ResourceManager resourceManager, Set<Identifier> ids, CallbackInfoReturnable<Collection<Sprite.Info>> cir) {
+		if (this.data == null) {
+			return;
+		}
+		this.cachedSprites.forEach((identifier, entry) -> {
+			if (identifier.equals(MissingSprite.getMissingSpriteId())) {
+				return; // vanilla adds it on its own
+			}
+			Sprite cached = entry.left;
+			// lets hope animations are not important
+			Sprite.Info info = new Sprite.Info(identifier, cached.getWidth(), cached.getHeight(), AnimationResourceMetadata.EMPTY);
+			((SpriteInfoDuck) (Object) info).setCached(cached);
+			entry.right = info;
+			cir.getReturnValue().add(info);
+		});
+	}
 
 	@Inject(
 			method = "loadSprite*",

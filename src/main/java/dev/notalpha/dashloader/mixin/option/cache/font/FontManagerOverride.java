@@ -29,7 +29,7 @@ public class FontManagerOverride {
 
 	@SuppressWarnings("UnresolvedMixinReference")
 	@Inject(
-			method = {"method_18638", "prepare*"},
+			method = {"m_5944_(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/Map;", "prepare*"},
 			at = @At(value = "HEAD"),
 			cancellable = true
 	)
@@ -46,7 +46,7 @@ public class FontManagerOverride {
 
 	@SuppressWarnings("UnresolvedMixinReference")
 	@Inject(
-			method = {"method_18635", "apply*"},
+			method = {"m_5787_(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", "apply*"},
 			at = @At(value = "HEAD"),
 			cancellable = true
 	)
@@ -85,7 +85,7 @@ public class FontManagerOverride {
 	}
 
 	@SuppressWarnings("UnresolvedMixinReference")
-	@Inject(method = {"method_18635", "apply*"}, at = @At(value = "TAIL"))
+	@Inject(method = {"m_5787_(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", "apply*"}, at = @At(value = "TAIL"))
 	private void applyInject(Map<Identifier, List<Font>> map, ResourceManager resourceManager, Profiler profiler, CallbackInfo ci) {
 		FontModule.DATA.visit(Cache.Status.SAVE, data -> {
 			data.clear();

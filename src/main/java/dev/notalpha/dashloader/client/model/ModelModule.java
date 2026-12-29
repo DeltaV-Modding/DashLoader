@@ -9,7 +9,6 @@ import dev.notalpha.dashloader.client.model.fallback.UnbakedBakedModel;
 import dev.notalpha.dashloader.io.data.collection.IntIntList;
 import dev.notalpha.dashloader.misc.OptionData;
 import dev.notalpha.dashloader.mixin.accessor.ModelLoaderAccessor;
-import dev.notalpha.dashloader.registry.RegistryAddException;
 import dev.notalpha.dashloader.registry.RegistryFactory;
 import dev.notalpha.dashloader.registry.RegistryReader;
 import dev.notalpha.taski.builtin.StepTask;
@@ -57,7 +56,8 @@ public class ModelModule implements DashModule<ModelModule.Data> {
 						final int add = writer.add(bakedModel);
 						outModels.put(writer.add(identifier), add);
 						out.add(identifier);
-					} catch (RegistryAddException ignored) {
+					} catch (RuntimeException ignored) {
+						// Parts of multipart models surface wrapped, so catch more than RegistryAddException.
 						// Fallback is checked later with the blockstates missing.
 					}
 				}

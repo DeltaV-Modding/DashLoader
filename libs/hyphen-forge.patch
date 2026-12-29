@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/quantumfusion/hyphen/util/ScanUtil.java
++++ b/src/main/java/dev/quantumfusion/hyphen/util/ScanUtil.java
+@@ -61,10 +61,7 @@
+ 		var out = new LinkedHashMap<Class<? extends Annotation>, Object>();
+ 		if (parent != null) {
+ 			final Class<?> parentClass = parent.getDefinedClass();
+-			Package pack = parentClass.getPackage();
+-			if (pack != null) {
+-				addAnnotations(pack, out);
+-			}
++			// No package annotations: looking them up crashes in the module class loader of Forge
+ 			addAnnotations(parentClass, out);
+ 		}
+ 		if (self instanceof FieldAnnotatedType fieldAnnotatedType) {

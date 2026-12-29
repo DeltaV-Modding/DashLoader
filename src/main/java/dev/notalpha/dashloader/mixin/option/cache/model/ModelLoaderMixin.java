@@ -9,11 +9,13 @@ import dev.notalpha.dashloader.client.sprite.SpriteModule;
 import dev.notalpha.dashloader.misc.duck.SpriteAtlasTextureDuck;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.render.block.BlockModels;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.render.model.SpriteAtlasManager;
 import net.minecraft.client.render.model.UnbakedModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -40,7 +42,7 @@ public abstract class ModelLoaderMixin {
 	private Map<Identifier, UnbakedModel> unbakedModels;
 
 	@Shadow
-	protected abstract void method_4716(BlockState blockState);
+	protected abstract void addModel(ModelIdentifier modelId);
 
 	@Mutable
 	@Shadow
@@ -51,11 +53,13 @@ public abstract class ModelLoaderMixin {
 	@Final
 	private Map<Identifier, com.mojang.datafixers.util.Pair<SpriteAtlasTexture, SpriteAtlasTexture.Data>> spriteAtlasData;
 
-	@Inject(
+	// Forge does not allow @Inject in the middle of a constructor
+	@Redirect(
 			method = "<init>",
-			at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=static_definitions", shift = At.Shift.AFTER)
+			at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=static_definitions")
 	)
-	private void injectLoadedModels(ResourceManager resourceManager, BlockColors blockColors, Profiler profiler, int mipmapLevel, CallbackInfo ci) {
+	private void injectLoadedModels(Profiler profiler, String section) {
+		profiler.swap(section);
 		ModelModule.MODELS_LOAD.visit(Cache.Status.LOAD, dashModels -> {
 			DashLoader.LOG.info("Injecting {} Cached Models", dashModels.size());
 			Map<Identifier, UnbakedModel> oldUnbakedModels = this.unbakedModels;
@@ -81,8 +85,7 @@ public abstract class ModelLoaderMixin {
 		var map = ModelModule.MISSING_READ.get(Cache.Status.LOAD);
 		if (map != null) {
 			for (BlockState blockState : map.keySet()) {
-				// load thing lambda
-				this.method_4716(blockState);
+				this.addModel(BlockModels.getModelId(blockState));
 			}
 			DashLoader.LOG.info("Loaded {} unsupported models.", map.size());
 			return false;

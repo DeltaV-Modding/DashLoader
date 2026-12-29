@@ -1,0 +1,26 @@
+modLoader = "javafml"
+loaderVersion = "[43,)"
+license = "LGPL-3.0-only"
+issueTrackerURL = "https://github.com/DeltaV-Modding/DashLoader/issues"
+
+[[mods]]
+modId = "dashloader"
+version = "${version}"
+displayName = "DashLoader"
+authors = "!alpha, leocth, Malionaro"
+description = "Launch at the speed of Light."
+logoFile = "dashloader/textures/icon.png"
+
+[[dependencies.dashloader]]
+modId = "forge"
+mandatory = true
+versionRange = "[43,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.dashloader]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.19.2]"
+ordering = "NONE"
+side = "CLIENT"

@@ -1,6 +1,6 @@
 package dev.notalpha.dashloader;
 
-import dev.notalpha.dashloader.api.DashEntrypoint;
+import dev.notalpha.dashloader.client.DashLoaderClient;
 import dev.notalpha.dashloader.api.DashModule;
 import dev.notalpha.dashloader.api.MissingHandler;
 import dev.notalpha.dashloader.io.MappingSerializer;
@@ -11,7 +11,6 @@ import dev.notalpha.dashloader.registry.RegistryFactory;
 import dev.notalpha.dashloader.registry.RegistryReader;
 import dev.notalpha.dashloader.registry.data.StageData;
 import dev.notalpha.taski.builtin.StepTask;
-import net.fabricmc.loader.api.FabricLoader;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.Nullable;
 
@@ -68,9 +67,7 @@ public final class Cache {
 
 			// Setup handlers
 			List<MissingHandler<?>> handlers = new ArrayList<>();
-			for (DashEntrypoint entryPoint : FabricLoader.getInstance().getEntrypoints("dashloader", DashEntrypoint.class)) {
-				entryPoint.onDashLoaderSave(handlers);
-			}
+			new DashLoaderClient().onDashLoaderSave(handlers);
 			RegistryFactory factory = RegistryFactory.create(handlers, dashObjects);
 
 			// Mappings

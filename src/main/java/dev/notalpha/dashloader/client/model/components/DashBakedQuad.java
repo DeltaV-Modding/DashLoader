@@ -13,23 +13,25 @@ public final class DashBakedQuad implements DashObject<BakedQuad> {
 	public final int colorIndex;
 	public final Direction face;
 	public final boolean shade;
+	public final boolean ambientOcclusion;
 	public final int sprite;
 
 	public DashBakedQuad(int[] vertexData, int colorIndex, Direction face, boolean shade,
-						 int sprite) {
+						 boolean ambientOcclusion, int sprite) {
 		this.vertexData = vertexData;
 		this.colorIndex = colorIndex;
 		this.face = face;
 		this.shade = shade;
+		this.ambientOcclusion = ambientOcclusion;
 		this.sprite = sprite;
 	}
 
 	public DashBakedQuad(BakedQuad bakedQuad, RegistryWriter writer) {
-		this(bakedQuad.getVertexData(), bakedQuad.getColorIndex(), bakedQuad.getFace(), bakedQuad.hasShade(), writer.add(bakedQuad.getSprite()));
+		this(bakedQuad.getVertexData(), bakedQuad.getColorIndex(), bakedQuad.getFace(), bakedQuad.hasShade(), bakedQuad.hasAmbientOcclusion(), writer.add(bakedQuad.getSprite()));
 	}
 
 	public BakedQuad export(RegistryReader handler) {
-		return new BakedQuad(this.vertexData, this.colorIndex, this.face, handler.get(this.sprite), this.shade);
+		return new BakedQuad(this.vertexData, this.colorIndex, this.face, handler.get(this.sprite), this.shade, this.ambientOcclusion);
 	}
 
 	@Override
@@ -41,6 +43,7 @@ public final class DashBakedQuad implements DashObject<BakedQuad> {
 
 		if (colorIndex != that.colorIndex) return false;
 		if (shade != that.shade) return false;
+		if (ambientOcclusion != that.ambientOcclusion) return false;
 		if (sprite != that.sprite) return false;
 		if (!Arrays.equals(vertexData, that.vertexData)) return false;
 		return face == that.face;
@@ -52,6 +55,7 @@ public final class DashBakedQuad implements DashObject<BakedQuad> {
 		result = 31 * result + colorIndex;
 		result = 31 * result + face.hashCode();
 		result = 31 * result + (shade ? 1 : 0);
+		result = 31 * result + (ambientOcclusion ? 1 : 0);
 		result = 31 * result + sprite;
 		return result;
 	}

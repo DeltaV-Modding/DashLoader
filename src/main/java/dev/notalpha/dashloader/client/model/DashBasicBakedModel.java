@@ -6,6 +6,8 @@ import dev.notalpha.dashloader.client.model.components.DashModelOverrideList;
 import dev.notalpha.dashloader.client.model.components.DashModelTransformation;
 import dev.notalpha.dashloader.io.data.collection.ObjectObjectList;
 import dev.notalpha.dashloader.mixin.accessor.BasicBakedModelAccessor;
+import dev.notalpha.dashloader.mixin.accessor.ForgeRenderTypesAccessor;
+import dev.notalpha.dashloader.registry.RegistryAddException;
 import dev.notalpha.dashloader.registry.RegistryReader;
 import dev.notalpha.dashloader.registry.RegistryWriter;
 import dev.quantumfusion.hyphen.scan.annotations.DataNullable;
@@ -50,6 +52,10 @@ public final class DashBasicBakedModel implements DashObject<BasicBakedModel> {
 
 	public DashBasicBakedModel(BasicBakedModel basicBakedModel, RegistryWriter writer) {
 		BasicBakedModelAccessor access = ((BasicBakedModelAccessor) basicBakedModel);
+		if (((ForgeRenderTypesAccessor) basicBakedModel).getBlockRenderTypes() != null) {
+			// The render type of the model file is not cached, vanilla loading keeps it
+			throw new RegistryAddException(BasicBakedModel.class, basicBakedModel);
+		}
 		basicBakedModel.getQuads(null, null, Random.create());
 		this.quads = writer.add(new BakedQuadCollection(access.getQuads()));
 

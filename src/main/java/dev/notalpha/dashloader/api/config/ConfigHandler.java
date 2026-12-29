@@ -3,7 +3,7 @@ package dev.notalpha.dashloader.api.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dev.notalpha.dashloader.DashLoader;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.notalpha.dashloader.Platform;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.EnumMap;
+import java.util.List;
 
 public class ConfigHandler {
 	private static final EnumMap<Option, Boolean> OPTION_ACTIVE = new EnumMap<>(Option.class);
@@ -22,7 +23,7 @@ public class ConfigHandler {
 	}
 
 	private static final String DISABLE_OPTION_TAG = "dashloader:disableoption";
-	public static final ConfigHandler INSTANCE = new ConfigHandler(FabricLoader.getInstance().getConfigDir().normalize().resolve("dashloader.json"));
+	public static final ConfigHandler INSTANCE = new ConfigHandler(Platform.configDir().normalize().resolve("dashloader.json"));
 	private final Gson gson = new GsonBuilder().setLenient().setPrettyPrinting().create();
 	private final Path configPath;
 	public Config config = new Config();
@@ -40,23 +41,22 @@ public class ConfigHandler {
 			}
 		});
 
-		for (var modContainer : FabricLoader.getInstance().getAllMods()) {
-			var mod = modContainer.getMetadata();
-			if (mod.containsCustomValue(DISABLE_OPTION_TAG)) {
-				for (var value : mod.getCustomValue(DISABLE_OPTION_TAG).getAsArray()) {
-					final String feature = value.getAsString();
+		for (var mod : Platform.mods()) {
+			// [modproperties.<modid>] "dashloader:disableoption" = ["OPTION"] in mods.toml
+			if (mod.getModProperties().get(DISABLE_OPTION_TAG) instanceof List<?> features) {
+				for (Object value : features) {
+					final String feature = String.valueOf(value);
 					try {
 						var option = Option.valueOf(feature.toUpperCase());
 						OPTION_ACTIVE.put(option, false);
-						DashLoader.LOG.warn("Disabled Optional Feature {} from {} config. {}", feature, mod.getId(), mod.getName());
+						DashLoader.LOG.warn("Disabled Optional Feature {} from {} config. {}", feature, mod.getModId(), mod.getDisplayName());
 					} catch (IllegalArgumentException illegalArgumentException) {
-						DashLoader.LOG.error("Could not disable Optional Feature {} as it does not exist.", feature);
+						DashLoader.LOG.warn("Mod {} asked to disable Optional Feature {} which does not exist.", mod.getModId(), feature);
 					}
 				}
 			}
 		}
 	}
-
 
 	public void reloadConfig() {
 		try {
