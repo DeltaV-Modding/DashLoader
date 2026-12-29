@@ -130,3 +130,7 @@ tasks.register("getVersion") {
     print("$project.version")
 }
 
+// The game and its Fabric Loader do not run on the newer Java that Gradle needs
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+}
