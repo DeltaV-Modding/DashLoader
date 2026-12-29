@@ -9,6 +9,8 @@ import dev.notalpha.dashloader.client.model.fallback.UnbakedBakedModel;
 import dev.notalpha.dashloader.misc.ObjectDumper;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.render.block.BlockModels;
+import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.render.model.*;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.client.texture.Sprite;
@@ -43,7 +45,7 @@ public abstract class ModelLoaderMixin {
 	private Map<Identifier, UnbakedModel> unbakedModels;
 
 	@Shadow
-	protected abstract void method_4716(BlockState blockState);
+	protected abstract void addModel(ModelIdentifier modelId);
 
 	@Mutable
 	@Shadow
@@ -78,8 +80,7 @@ public abstract class ModelLoaderMixin {
 		var map = ModelModule.MISSING_READ.get(CacheStatus.LOAD);
 		if (map != null) {
 			for (BlockState blockState : map.keySet()) {
-				// load thing lambda
-				this.method_4716(blockState);
+				this.addModel(BlockModels.getModelId(blockState));
 			}
 			DashLoader.LOG.info("Loaded {} unsupported models.", map.size());
 			return false;
