@@ -9,27 +9,16 @@ import java.util.Objects;
 
 @DataNullable
 public final class DashModelTransformation {
-	public final Transformation thirdPersonLeftHand;
-	public final Transformation thirdPersonRightHand;
-	public final Transformation firstPersonLeftHand;
-	public final Transformation firstPersonRightHand;
-	public final Transformation head;
-	public final Transformation gui;
-	public final Transformation ground;
-	public final Transformation fixed;
+	public final DashTransformation thirdPersonLeftHand;
+	public final DashTransformation thirdPersonRightHand;
+	public final DashTransformation firstPersonLeftHand;
+	public final DashTransformation firstPersonRightHand;
+	public final DashTransformation head;
+	public final DashTransformation gui;
+	public final DashTransformation ground;
+	public final DashTransformation fixed;
 
 	public transient int nullTransformations = 0;
-
-	public DashModelTransformation(@Nullable Transformation thirdPersonLeftHand, @Nullable Transformation thirdPersonRightHand, @Nullable Transformation firstPersonLeftHand, @Nullable Transformation firstPersonRightHand, @Nullable Transformation head, @Nullable Transformation gui, @Nullable Transformation ground, @Nullable Transformation fixed) {
-		this.thirdPersonLeftHand = thirdPersonLeftHand;
-		this.thirdPersonRightHand = thirdPersonRightHand;
-		this.firstPersonLeftHand = firstPersonLeftHand;
-		this.firstPersonRightHand = firstPersonRightHand;
-		this.head = head;
-		this.gui = gui;
-		this.ground = ground;
-		this.fixed = fixed;
-	}
 
 	public DashModelTransformation(ModelTransformation other) {
 		this.thirdPersonLeftHand = this.createTransformation(other.thirdPersonLeftHand);
@@ -65,29 +54,25 @@ public final class DashModelTransformation {
 		return other.export();
 	}
 
-	private Transformation createTransformation(Transformation transformation) {
+	private DashTransformation createTransformation(Transformation transformation) {
 		if (transformation == Transformation.IDENTITY) {
 			this.nullTransformations++;
 			return null;
 		} else {
-			return transformation;
+			return new DashTransformation(transformation);
 		}
-	}
-
-	private Transformation unTransformation(Transformation transformation) {
-		return transformation == null ? Transformation.IDENTITY : transformation;
 	}
 
 	public ModelTransformation export() {
 		return new ModelTransformation(
-				this.unTransformation(this.thirdPersonLeftHand),
-				this.unTransformation(this.thirdPersonRightHand),
-				this.unTransformation(this.firstPersonLeftHand),
-				this.unTransformation(this.firstPersonRightHand),
-				this.unTransformation(this.head),
-				this.unTransformation(this.gui),
-				this.unTransformation(this.ground),
-				this.unTransformation(this.fixed)
+				DashTransformation.exportOrIdentity(this.thirdPersonLeftHand),
+				DashTransformation.exportOrIdentity(this.thirdPersonRightHand),
+				DashTransformation.exportOrIdentity(this.firstPersonLeftHand),
+				DashTransformation.exportOrIdentity(this.firstPersonRightHand),
+				DashTransformation.exportOrIdentity(this.head),
+				DashTransformation.exportOrIdentity(this.gui),
+				DashTransformation.exportOrIdentity(this.ground),
+				DashTransformation.exportOrIdentity(this.fixed)
 		);
 	}
 
