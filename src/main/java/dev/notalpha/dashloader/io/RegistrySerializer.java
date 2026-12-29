@@ -134,9 +134,9 @@ public class RegistrySerializer {
 				writeFragment(dir, index, fragments.get(index), stages, serializers);
 				return null;
 			});
-		ProfilerUtil.phase("writing fragments", System.currentTimeMillis() - writeStart);
 		}
 		ThreadHandler.INSTANCE.forEachCompleted(fragmentTasks, task::next);
+		ProfilerUtil.phase("writing fragments", System.currentTimeMillis() - writeStart);
 
 		List<ChunkInfo> chunks = new ArrayList<>();
 		for (ChunkFactory<?, ?> chunk : factory.chunks) {
