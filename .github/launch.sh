@@ -7,7 +7,7 @@ printf 'onboardAccessibility:false\nsoundCategory_master:0.0\nmaxFps:30\n' > run
 
 launch() {
   local log=$1 want=$2 # $3: seconds to keep playing
-  setsid xvfb-run -a ./gradlew runClient --console=plain > "$log" 2>&1 &
+  setsid xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew runClient --console=plain > "$log" 2>&1 &
   local pid=$!
   for _ in $(seq 1 420); do
     grep -qE "$want|Failed caching|Summoned CrashLoader|Minecraft Crash Report|BUILD FAILED" "$log" && break

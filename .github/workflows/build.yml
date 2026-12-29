@@ -69,7 +69,7 @@ jobs:
             ${{ needs.build.outputs.java }}
       - uses: gradle/actions/setup-gradle@v4
       - name: Install a virtual display
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers
       - name: Start the game twice
         run: bash .github/launch.sh
       - uses: actions/upload-artifact@v4
