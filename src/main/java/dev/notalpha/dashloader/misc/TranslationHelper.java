@@ -3,16 +3,16 @@ package dev.notalpha.dashloader.misc;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Language;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Objects;
 
 public class TranslationHelper {
 	private static final TranslationHelper INSTANCE = new TranslationHelper();
-	private final HashMap<String, String> translations;
+	private final ConcurrentHashMap<String, String> translations;
 	private String langCode;
 
 	private TranslationHelper() {
-		this.translations = new HashMap<>();
+		this.translations = new ConcurrentHashMap<>();
 	}
 
 	public static TranslationHelper getInstance() {
@@ -26,14 +26,18 @@ public class TranslationHelper {
 
 	private void loadLang(String langCode) {
 		this.langCode = langCode;
+		this.translations.clear();
+		// English first, so untranslated keys still read as text.
+		load("en_us");
+		if (!"en_us".equals(langCode)) {
+			load(langCode);
+		}
+	}
+
+	private void load(String langCode) {
 		var stream = this.getClass().getClassLoader().getResourceAsStream("dashloader/lang/" + langCode + ".json");
 		if (stream != null) {
 			Language.load(stream, this.translations::put);
-		} else {
-			stream = this.getClass().getClassLoader().getResourceAsStream("dashloader/lang/en_us.json");
-			if (stream != null) {
-				Language.load(stream, this.translations::put);
-			}
 		}
 	}
 
@@ -45,3 +49,6 @@ public class TranslationHelper {
 		return this.translations.containsKey(key);
 	}
 }
+
+
+
