@@ -40,6 +40,9 @@ neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
 
+    // The cache tests need LWJGL
+    addModdingDependenciesTo(sourceSets.test)
+
     // Access Transformers are auto-detected at META-INF/accesstransformer.cfg, no declaration needed.
 
     // Default run configurations.
