@@ -232,12 +232,20 @@ public class ConfigListWidget extends ElementListWidget<ConfigListWidget.Entry> 
 				ConfigListWidget.this.update();
 			}
 
+			static double clampNormalized(double value) {
+				return Math.max(0.0, Math.min(1.0, value));
+			}
+
+			static double sliderValue(double normalized, double min, double max) {
+				return Math.max(min, Math.min(max, clampNormalized(normalized) * (max - min) + min));
+			}
+
 			public double getValue() {
-				return this.value * (max - min) + min;
+				return sliderValue(this.value, this.min, this.max);
 			}
 
 			public void setValue(double value) {
-				this.value = value;
+				this.value = clampNormalized(value);
 				updateMessage();
 				applyValue();
 			}
@@ -280,7 +288,7 @@ public class ConfigListWidget extends ElementListWidget<ConfigListWidget.Entry> 
 
 	class IntFieldEntry extends TextFieldEntry {
 		IntFieldEntry(String label, int value, int defaultValue, IntConsumer saveCallback) {
-			super(label, String.valueOf(value), String.valueOf(defaultValue), null, str -> saveCallback.accept(Integer.parseInt(str)));
+			super(label, String.valueOf(value), String.valueOf(defaultValue), null, str -> saveCallback.accept(parseInt(str)));
 
 			var textWidget = (TextFieldWidget) this.widget;
 			this.filter = chr -> chr >= '0' && chr <= '9';
@@ -290,6 +298,15 @@ public class ConfigListWidget extends ElementListWidget<ConfigListWidget.Entry> 
 			});
 
 			this.widget.setTooltip(this.tooltip);
+		}
+
+		private static int parseInt(String str) {
+			try {
+				return Integer.parseInt(str);
+			} catch (NumberFormatException e) {
+				boolean negative = !str.isEmpty() && str.charAt(0) == '-';
+				return negative ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+			}
 		}
 
 		@Override
