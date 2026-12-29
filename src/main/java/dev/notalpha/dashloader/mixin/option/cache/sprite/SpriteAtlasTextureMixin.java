@@ -87,6 +87,9 @@ public class SpriteAtlasTextureMixin {
 	)
 	private void injectSprites(ResourceManager resourceManager, Stream<Identifier> idStream, Profiler profiler, int mipmapLevel, CallbackInfoReturnable<SpriteAtlasTexture.Data> cir,
 							   Set<Identifier> set) {
+		if (this.cachedSprites == null) {
+			return; // no cache yet
+		}
 		this.cachedSprites.forEach((identifier, spriteInfoMutablePair) -> {
 			set.add(identifier);
 		});
