@@ -5,7 +5,9 @@ set -u
 spec=$1 jar=$2 name=${1%%:*} work=$PWD/release-${1%%:*}
 mkdir -p "$work/mods"
 cp "$jar" "$work/mods/"
-[ -d .github/mods ] && cp .github/mods/*.jar "$work/mods/"
+# .github/mods.txt: download links of mods this version needs, .github/release.env: other log lines to wait for
+[ -f .github/mods.txt ] && (cd "$work/mods" && xargs -n1 curl -sfLO < "$OLDPWD/.github/mods.txt")
+[ -f .github/release.env ] && . .github/release.env
 printf 'onboardAccessibility:false\nsoundCategory_master:0.0\nmaxFps:30\n' > "$work/options.txt"
 
 start() {
