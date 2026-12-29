@@ -20,6 +20,18 @@ public final class DashModelTransformation {
 
 	public transient int nullTransformations = 0;
 
+	// Hyphen builds the object with this one
+	public DashModelTransformation(@Nullable DashTransformation thirdPersonLeftHand, @Nullable DashTransformation thirdPersonRightHand, @Nullable DashTransformation firstPersonLeftHand, @Nullable DashTransformation firstPersonRightHand, @Nullable DashTransformation head, @Nullable DashTransformation gui, @Nullable DashTransformation ground, @Nullable DashTransformation fixed) {
+		this.thirdPersonLeftHand = thirdPersonLeftHand;
+		this.thirdPersonRightHand = thirdPersonRightHand;
+		this.firstPersonLeftHand = firstPersonLeftHand;
+		this.firstPersonRightHand = firstPersonRightHand;
+		this.head = head;
+		this.gui = gui;
+		this.ground = ground;
+		this.fixed = fixed;
+	}
+
 	public DashModelTransformation(ModelTransformation other) {
 		this.thirdPersonLeftHand = this.createTransformation(other.thirdPersonLeftHand);
 		this.thirdPersonRightHand = this.createTransformation(other.thirdPersonRightHand);
