@@ -10,7 +10,7 @@ import dev.notalpha.dashloader.misc.ProfilerUtil;
 import dev.notalpha.dashloader.registry.RegistryFactory;
 import dev.notalpha.dashloader.registry.RegistryReader;
 import dev.notalpha.dashloader.registry.data.StageData;
-import dev.quantumfusion.taski.builtin.StepTask;
+import dev.notalpha.taski.builtin.StepTask;
 import net.fabricmc.loader.api.FabricLoader;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.Nullable;
@@ -140,7 +140,8 @@ public final class Cache {
 	}
 
 	public boolean exists() {
-		return Files.exists(this.getDir());
+		// written last, so a save that was killed halfway does not count as a cache
+		return Files.exists(this.getDir().resolve(METADATA_FILE_NAME));
 	}
 
 	public void clear() {

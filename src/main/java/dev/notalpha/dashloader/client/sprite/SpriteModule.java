@@ -8,7 +8,7 @@ import dev.notalpha.dashloader.misc.OptionData;
 import dev.notalpha.dashloader.misc.duck.SpriteAtlasTextureDuck;
 import dev.notalpha.dashloader.registry.RegistryFactory;
 import dev.notalpha.dashloader.registry.RegistryReader;
-import dev.quantumfusion.taski.builtin.StepTask;
+import dev.notalpha.taski.builtin.StepTask;
 import net.minecraft.client.render.model.SpriteAtlasManager;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.util.Identifier;
