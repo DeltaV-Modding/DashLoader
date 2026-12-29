@@ -24,4 +24,4 @@ launch() {
 }
 
 launch launch-1.log 'Saved cache in|Created cache in' 15
-launch launch-2.log 'Loaded cache in|Loaded DashLoader in' 45
+launch launch-2.log 'Loaded DashLoader' 45
