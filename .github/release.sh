@@ -12,8 +12,10 @@ printf 'onboardAccessibility:false\nsoundCategory_master:0.0\nmaxFps:30\n' > "$w
 
 start() {
   local log=release-$name-$1.log want=$2
-  setsid xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" \
-    portablemc --main-dir "$HOME/mc" --work-dir "$work" start "$spec" -u Dev > "$log" 2>&1 &
+  # version 4 of the launcher fails on NeoForge installers, version 5 has other arguments
+  local dir=(--main-dir "$HOME/mc" --work-dir "$work" start)
+  [ "$name" = neoforge ] && dir=(--main-dir "$HOME/mc" start --mc-dir "$work")
+  setsid xvfb-run -a portablemc "${dir[@]}" "$spec" -u Dev > "$log" 2>&1 &
   local pid=$!
   for _ in $(seq 1 480); do
     grep -qE "$want|Failed caching|Summoned CrashLoader|Crash Report" "$log" && break
