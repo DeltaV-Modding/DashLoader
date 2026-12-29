@@ -51,7 +51,15 @@ public final class IOHandler {
 	}
 
 	public boolean cacheExists() {
-		return Files.exists(this.getCurrentSubCacheDir());
+		Path dir = this.getCurrentSubCacheDir();
+		// written last, so a save that was killed halfway does not count as a cache
+		if (Files.exists(dir.resolve("mappingdata.dld"))) {
+			return true;
+		}
+		if (Files.exists(dir)) {
+			this.clearCache();
+		}
+		return false;
 	}
 
 	public <O> O load(Class<O> dataObject) {
