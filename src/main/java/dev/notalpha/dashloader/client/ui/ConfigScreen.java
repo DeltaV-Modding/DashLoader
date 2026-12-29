@@ -51,7 +51,7 @@ public class ConfigScreen extends Screen {
 		var config = ConfigHandler.INSTANCE.config;
 
 		this.configWidget.addCategory("config.category.behaviour");
-		this.configWidget.addIntSlider("config.compression", config.compression, 3, 0, 23, v -> config.compression = (byte) v);
+		this.configWidget.addIntSlider("config.compression", config.compression, 3, 0, 22, v -> config.compression = (byte) v);
 		this.configWidget.addIntField("config.max_caches", config.maxCaches, 5, v -> config.maxCaches = v);
 		this.configWidget.addBoolToggle("config.single_threaded_reading", config.singleThreadedReading, false, v -> config.singleThreadedReading = v);
 

@@ -1,5 +1,7 @@
 package dev.notalpha.dashloader.client.shader;
 
+import dev.notalpha.dashloader.DashLoader;
+
 import dev.notalpha.dashloader.api.CachingData;
 import dev.notalpha.dashloader.api.DashModule;
 import dev.notalpha.dashloader.api.cache.Cache;
@@ -36,7 +38,13 @@ public class ShaderModule implements DashModule<ShaderModule.Data> {
 		}
 
 		var shaders = new ObjectIntList<String>();
-		task.doForEach(minecraftData, (s, shader) -> shaders.put(s, factory.add(shader)));
+		task.doForEach(minecraftData, (s, shader) -> {
+			try {
+				shaders.put(s, factory.add(shader));
+			} catch (RuntimeException e) {
+				DashLoader.LOG.warn("Skipping uncacheable shader {}: {}", s, e.getMessage());
+			}
+		});
 
 		return new Data(shaders);
 	}
