@@ -1,6 +1,7 @@
 package dev.notalpha.dashloader.io;
 
 import com.github.luben.zstd.Zstd;
+import dev.notalpha.dashloader.misc.UnsafeHelper;
 import dev.notalpha.hyphen.io.ByteBufferIO;
 import dev.notalpha.taski.builtin.StepTask;
 import org.apache.commons.io.IOUtils;
@@ -9,6 +10,7 @@ import org.lwjgl.system.MemoryUtil;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -86,6 +88,7 @@ public class IOHelper {
 				map.put(compressionLevel);
 				map.putInt(fileSize);
 				map.put(dst.byteBuffer);
+				unmap(map);
 				io.close();
 				dst.close();
 			} else {
@@ -95,6 +98,7 @@ public class IOHelper {
 				ByteBufferIO file = ByteBufferIO.wrap(map);
 				file.putByte(compressionLevel);
 				file.putByteBuffer(io.byteBuffer, fileSize);
+				unmap(map);
 				task.next();
 			}
 		}
@@ -108,12 +112,18 @@ public class IOHelper {
 				final int size = buffer.getInt();
 				final var dst = ByteBufferIO.createDirect(size);
 				Zstd.decompress(dst.byteBuffer, buffer);
+				unmap(buffer);
 				dst.rewind();
 				return dst;
 			} else {
 				return ByteBufferIO.wrap(buffer);
 			}
 		}
+	}
+
+	/** Drops a file mapping. Until then Windows refuses to delete or move the file. */
+	private static void unmap(ByteBuffer map) {
+		UnsafeHelper.UNSAFE.invokeCleaner(map);
 	}
 
 	public static FileChannel createFile(Path path) throws IOException {

@@ -188,7 +188,8 @@ public final class Cache implements DashCache {
 	}
 
 	public boolean exists() {
-		return Files.exists(this.getDir());
+		// written last, so a save that was killed halfway does not count as a cache
+		return Files.exists(this.getDir().resolve(METADATA_FILE_NAME));
 	}
 
 	public void clear() {
