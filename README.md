@@ -8,7 +8,7 @@
 </h1>
 
 > [!IMPORTANT]
-> This is an unofficial continuation. The original project by [AlphaQ](https://github.com/alphaqu/DashLoader) stopped at Minecraft 1.21.4, so everything for 1.21.5 and newer lives here. Full credit for the original work goes to AlphaQ and all contributors, and this fork keeps the same LGPL-3.0-only licence.
+> This is an unofficial continuation. The original project by [AlphaQ](https://github.com/alphaqu/DashLoader) stopped at Minecraft 1.21.4. Everything for 1.21.5 and newer lives here, and the older branches are kept buildable down to 1.16.5. Full credit for the original work goes to AlphaQ and all contributors, and this fork keeps the same LGPL-3.0-only licence.
 >
 > Looking for the original? It is archived at [alphaqu/DashLoader](https://github.com/alphaqu/DashLoader).
 
@@ -22,7 +22,7 @@ It invalidates itself the way you would expect: the cache key is derived from yo
 
 | Aspect | Detail |
 |---|---|
-| ![Java](https://img.shields.io/badge/java-21%20%2F%2025-8A2BE2) | 1.21.x needs Java 21, 26.x needs Java 25 |
+| ![Java](https://img.shields.io/badge/java-21%20%2F%2025-8A2BE2) | See the table below, it depends on the Minecraft version |
 | ![License](https://img.shields.io/badge/license-LGPL--3.0-blue) | LGPL-3.0-only, same as upstream |
 | ![Client side](https://img.shields.io/badge/client%20side-yes-5CB85C) | No server install, single-player and servers alike |
 
@@ -31,18 +31,34 @@ It invalidates itself the way you would expect: the cache key is derived from yo
 | Status | Minecraft | Java | Loaders |
 |---|---|---|---|
 | Stable | 1.21.4 - 1.21.11 | 21 | Fabric, Quilt |
-| Beta | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 | Fabric, Quilt |
+| Beta | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4, 26.4.1 | 25 | Fabric, Quilt |
 | Beta | 26.2, 26.3, 1.21.11 | 21 / 25 | NeoForge |
-| WIP | 1.16.5 | 8 | Forge, skeleton port, not feature equivalent |
+| Legacy | 1.20.5 - 1.21.3 | 21 | Fabric |
+| Legacy | 1.18 - 1.20.4 | 17 | Fabric |
+| Legacy | 1.17, 1.17.1 | 16 | Fabric |
+| Legacy | 1.16.5 | 8 | Fabric (needs Fabric API) |
+| WIP | 1.16.5 | 8 | Forge, not feature equivalent |
 
-Every Minecraft version lives on its own branch, named `fabric-<mcVersion>`, `neoforge-<mcVersion>` or `forge-<mcVersion>`. Check which branch you are on before opening an issue, because that decides what is even buildable.
+Every Minecraft version lives on its own branch, named `fabric-<mcVersion>`, `neoforge-<mcVersion>` or `forge-<mcVersion>`. Check which branch you are on before opening an issue, because that decides what is even buildable. Some legacy branches cover several versions:
+
+| Branch | Minecraft |
+|---|---|
+| `fabric-1.21.3` | 1.21.2, 1.21.3 |
+| `fabric-1.21.1` | 1.21, 1.21.1 |
+| `fabric-1.20.6` | 1.20.5, 1.20.6 |
+| `fabric-1.20.4` | 1.20.3, 1.20.4 |
+| `fabric-1.20` | 1.20, 1.20.1 |
+| `fabric-1.19` | 1.19.3 |
+| `fabric-1.19.2` | 1.19, 1.19.1, 1.19.2 |
+| `fabric-1.18` | 1.18, 1.18.1, 1.18.2 |
+| `fabric-1.17` | 1.17, 1.17.1 |
 
 ## Things worth knowing
 
 - **The first launch is the slow one.** That is when the cache gets written. Every launch after that is the fast one.
 - **Uncacheable assets are skipped, not fatal.** A mod asset that cannot be represented is logged with a warning and then loaded the vanilla way, so one broken mod does not take the whole cache down with it.
 - **GPU-side caches are gone on 1.21.5 and newer.** Mojang removed the hooks DashLoader used for stitched atlases and shader caches there. Model, sprite, font and translation caching still applies.
-- **The Forge 1.16.5 port is a skeleton.** It shares no code with the other ports and does not include any of the fixes below. Use Fabric or NeoForge on 1.21.4 or newer.
+- **The Forge 1.16.5 port is separate.** It shares no code with the other ports and does not include any of the fixes below. On 1.16.5, prefer Fabric.
 
 ## What the recent builds fix
 
