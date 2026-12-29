@@ -3,33 +3,22 @@ plugins {
     id 'com.matthewprenger.cursegradle' version '1.4.0'
     id "com.modrinth.minotaur" version "2.+"
 
-    id 'fabric-loom' version '1.9-SNAPSHOT'
-    id 'maven-publish'
+    id 'fabric-loom' version '1.17.10'
 }
 
-sourceCompatibility = JavaVersion.VERSION_21
-targetCompatibility = JavaVersion.VERSION_21
 
-archivesBaseName = project.archives_base_name
+base { archivesName.set(project.archives_base_name) }
 version = project.mod_version
 group = project.maven_group
 
 repositories {
     mavenCentral()
-    mavenLocal()
-    maven {
-        name "Sonatype Snapshots"
-        url "https://s01.oss.sonatype.org/content/repositories/snapshots/"
-    }
-    maven {
-        url 'https://jitpack.io'
-    }
-    maven {
-        url "https://notalpha.dev/maven/releases"
-    }
+    // Hyphen and Taski are vendored here, their maven hosts are gone
+    flatDir { dirs 'libs' }
     maven {
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/"
+        content { includeGroup "com.terraformersmc" }
     }
     maven {
         name = "Nucleoid"
@@ -67,6 +56,9 @@ dependencies {
     modRuntimeOnly fabricApi.module("fabric-lifecycle-events-v1", project.fabric_version)
     modRuntimeOnly fabricApi.module("fabric-resource-loader-v0", project.fabric_version)
     modRuntimeOnly fabricApi.module("fabric-screen-api-v1", project.fabric_version)
+
+    testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
 
 test {
@@ -85,13 +77,8 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    // ensure that the encoding is set to UTF-8, no matter what the system default is
-    // this fixes some edge cases with special characters not displaying correctly
-    // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-    // If Javadoc is generated, this must be specified in that task too.
     it.options.encoding = "UTF-8"
 
-    // Minecraft 1.17 (21w19a) upwards uses Java 16.
     it.options.release = 21
 }
 
@@ -102,14 +89,14 @@ java {
 
 jar {
     from("LICENSE") {
-        rename { "${it}_${project.archivesBaseName}" }
+        rename { "${it}_${project.archives_base_name}" }
     }
 }
 
 // Publishing
 modrinth {
     token = project.hasProperty("modrinthApiKey") ? project.modrinthApiKey : ""
-    projectId = 'ZfQ3kTvR'
+    projectId = '1XO4s9ml'
     changelog = file("changelog.md").getText()
     versionNumber = project.version
     versionName = "$project.version".split("\\+")[0] + " for $project.minecraft_version"
@@ -150,20 +137,3 @@ tasks.register("getVersion") {
     print("$project.version")
 }
 
-publishing {
-    repositories {
-        maven {
-            name = "notalpha"
-            url = "https://notalpha.dev/maven/releases"
-            credentials(PasswordCredentials)
-            authentication {
-                basic(BasicAuthentication)
-            }
-        }
-    }
-    publications {
-        maven(MavenPublication) {
-            from components.java
-        }
-    }
-}
