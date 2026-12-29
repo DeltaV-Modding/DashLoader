@@ -94,7 +94,7 @@ jobs:
           path: jars
       - name: Install the launcher and a virtual display
         run: |
-          pipx install portablemc
+          pipx install portablemc==4.4.1
           sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers
       - name: Start the finished jar twice
         run: bash .github/release.sh "${{ matrix.loader }}" "$(find jars -name '*.jar' ! -name '*-sources.jar' | head -1)"
