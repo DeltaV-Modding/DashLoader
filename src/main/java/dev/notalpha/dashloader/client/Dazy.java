@@ -9,15 +9,27 @@ import java.util.function.Function;
 // its lazy, but dash! Used for resolution of sprites.
 public abstract class Dazy<V> {
 	@Nullable
-	private transient V loaded;
+	private transient volatile V loaded;
+	@Nullable
+	private transient volatile Function<SpriteIdentifier, Sprite> loader;
 
 	protected abstract V resolve(Function<SpriteIdentifier, Sprite> spriteLoader);
+
+	// Reachable from the reload executor and the render thread at once, and reused across reloads
 	public V get(Function<SpriteIdentifier, Sprite> spriteLoader) {
-		if (loaded != null) {
-			return loaded;
+		V local = this.loaded;
+		if (local != null && this.loader == spriteLoader) {
+			return local;
 		}
 
-		loaded = resolve(spriteLoader);
-		return loaded;
+		synchronized (this) {
+			local = this.loaded;
+			if (local == null || this.loader != spriteLoader) {
+				local = resolve(spriteLoader);
+				this.loader = spriteLoader;
+				this.loaded = local;
+			}
+			return local;
+		}
 	}
 }
