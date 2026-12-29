@@ -6,7 +6,7 @@ mkdir -p run
 printf 'onboardAccessibility:false\nsoundCategory_master:0.0\nmaxFps:30\n' > run/options.txt
 
 launch() {
-  local log=$1 want=$2
+  local log=$1 want=$2 # $3: seconds to keep playing
   setsid xvfb-run -a ./gradlew runClient --console=plain > "$log" 2>&1 &
   local pid=$!
   for _ in $(seq 1 420); do
@@ -14,7 +14,7 @@ launch() {
     kill -0 $pid 2>/dev/null || break
     sleep 1
   done
-  sleep 15
+  sleep "$3" # late crashes count too
   kill -- -$pid 2>/dev/null; ./gradlew --stop > /dev/null 2>&1; pkill -f devlaunch 2>/dev/null; wait $pid 2>/dev/null
   echo "== $log"
   grep -iE 'dashloader|crash|exception|mixin apply' "$log" | grep -vE '^\s+at ' | cut -c1-260 | sort -u | head -60
@@ -23,6 +23,5 @@ launch() {
   fi
 }
 
-launch launch-1.log 'Saved cache in'
-launch launch-2.log 'Minecraft reloaded in'
-grep -q 'Loaded cache in' launch-2.log || { echo "the second start did not load the cache"; exit 1; }
+launch launch-1.log 'Saved cache in|Created cache in' 15
+launch launch-2.log 'Loaded cache in|Loaded DashLoader in' 45

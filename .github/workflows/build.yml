@@ -17,6 +17,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      java: ${{ steps.pick.outputs.java }}
     steps:
       - uses: actions/checkout@v4
 
@@ -64,7 +66,7 @@ jobs:
           distribution: corretto
           java-version: |
             17
-            21
+            ${{ needs.build.outputs.java }}
       - uses: gradle/actions/setup-gradle@v4
       - name: Install a virtual display
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri
