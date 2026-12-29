@@ -4,6 +4,7 @@ import net.quantumfusion.dashloader.DashLoader;
 import net.quantumfusion.dashloader.DashRegistry;
 
 import java.util.*;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Supplier;
@@ -14,7 +15,21 @@ public class ThreadHelper {
 
     public static void exec(Runnable... runnables) {
         final List<Future<Object>> futures = DashLoader.THREADPOOL.invokeAll(Arrays.stream(runnables).map(Executors::callable).collect(Collectors.toList()));
-        sleepUntilTrue(() -> futures.stream().allMatch(Future::isDone));
+        awaitAll(futures);
+    }
+
+    /** Waits for every future and rethrows the first failure instead of dropping it. */
+    static void awaitAll(Collection<? extends Future<?>> futures) {
+        for (Future<?> future : futures) {
+            try {
+                future.get();
+            } catch (ExecutionException e) {
+                throw new IllegalStateException("DashLoader task failed", e.getCause());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Interrupted while waiting for DashLoader tasks", e);
+            }
+        }
     }
 
     public static <V, D extends Dashable> Map<Long, V> execParallel(Map<Long, D> dashables, DashRegistry registry) {

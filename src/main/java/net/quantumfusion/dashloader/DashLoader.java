@@ -43,7 +43,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -59,7 +58,7 @@ public class DashLoader {
     private static final Path config = FabricLoader.getInstance().getConfigDir().normalize();
     private static final boolean debug = FabricLoader.getInstance().isDevelopmentEnvironment();
     public static ForkJoinPool THREADPOOL;
-    public static String task = "Starting DashLoader";
+    public static volatile String task = "Starting DashLoader";
     private static DashLoader instance;
     public final Map<SpriteAtlasTexture, DashSpriteAtlasTextureData> atlasData = new HashMap<>();
     public final Map<MultipartBakedModel, Pair<List<MultipartModelSelector>, StateManager<Block, BlockState>>> multipartData = new HashMap<>();
@@ -67,8 +66,8 @@ public class DashLoader {
     private final ClassLoader classLoader;
     private final List<SpriteAtlasTexture> extraAtlases;
     private final ConcurrentHashMap<Class<?>, BinarySerializer> serializers = new ConcurrentHashMap<>();
-    public int tasksComplete = 0;
-    public DashCacheState state;
+    public volatile int tasksComplete = 0;
+    public volatile DashCacheState state;
     public Map<Identifier, List<Font>> fonts = new HashMap<>();
     private DashLoaderAPI api;
     //output
@@ -131,7 +130,24 @@ public class DashLoader {
         state = DashCacheState.LOADING;
         Instant start = Instant.now();
         Thread dashLoaderThread = new Thread(() -> {
-            initThreadPool();
+            try {
+                loadOrInvalidate();
+            } catch (Throwable thr) {
+                // the resource reload waits for LOADING to end, so every failure has to end it
+                LOGGER.error("DashLoader could not start", thr);
+                destroyCache();
+                state = DashCacheState.CRASHLOADER;
+            }
+            LOGGER.info("Loaded cache in " + TimeHelper.getDecimalS(start, Instant.now()) + "s");
+        });
+        dashLoaderThread.setContextClassLoader(classLoader);
+        dashLoaderThread.setName("dashloader-supervisor");
+        dashLoaderThread.start();
+    }
+
+    private void loadOrInvalidate() {
+        initThreadPool();
+        try {
             api.initAPI();
             initSerializers();
             createDirectory();
@@ -159,15 +175,11 @@ public class DashLoader {
                         break;
                 }
                 destroyCache();
-                createMetadata(currentMetadata);
                 state = DashCacheState.EMPTY;
             }
+        } finally {
             shutdownThreadPool();
-            LOGGER.info("Loaded cache in " + TimeHelper.getDecimalS(start, Instant.now()) + "s");
-        });
-        dashLoaderThread.setContextClassLoader(classLoader);
-        dashLoaderThread.setName("dashloader-supervisor");
-        dashLoaderThread.start();
+        }
     }
 
 
@@ -180,7 +192,7 @@ public class DashLoader {
     }
 
     private void createMetadata(DashMetadata data) {
-        tasksComplete--;
+        tasksComplete--; // not part of totalTasks
         serializeObject(data, DashCachePaths.DASH_METADATA.getPath(), "Mod Info");
     }
 
@@ -213,6 +225,22 @@ public class DashLoader {
     public void saveDashCache() {
         Instant start = Instant.now();
         initThreadPool();
+        try {
+            writeCache();
+            task = "Caching is now complete.";
+            LOGGER.info("Created cache in " + TimeHelper.getDecimalS(start, Instant.now()) + "s");
+        } catch (Throwable thr) {
+            LOGGER.error("Failed caching, the next launch will try again", thr);
+            destroyCache();
+            task = "Caching failed, see the log.";
+        } finally {
+            shutdownThreadPool();
+            // the caching screen closes once every task is done
+            tasksComplete = totalTasks;
+        }
+    }
+
+    private void writeCache() {
         api.initAPI();
         initSerializers();
         createDirectory();
@@ -254,10 +282,9 @@ public class DashLoader {
         serializeObject(registry.getProperties(), DashCachePaths.REGISTRY_PROPERTY.getPath(), "Registry Properties");
         serializeObject(registry.getPropertyValues(), DashCachePaths.REGISTRY_PROPERTYVALUE.getPath(), "Registry PropertyValues");
         serializeObject(registry.getSprites(), DashCachePaths.REGISTRY_SPRITE.getPath(), "Registry Sprites");
+        // last on purpose: a cache without metadata is incomplete and gets rebuilt
+        createMetadata(DashMetadata.create());
         registry.apiReport(LOGGER);
-        shutdownThreadPool();
-        task = "Caching is now complete.";
-        LOGGER.info("Created cache in " + TimeHelper.getDecimalS(start, Instant.now()) + "s");
     }
 
     private void initThreadPool() {
@@ -336,30 +363,29 @@ public class DashLoader {
             if (serializer == null) {
                 throw new DashException(name + " Serializer not found.");
             }
-            T out = StreamInput.create(Files.newInputStream(path)).deserialize(serializer);
+            T out;
+            try (StreamInput input = StreamInput.create(Files.newInputStream(path))) {
+                out = input.deserialize(serializer);
+            }
             if (out == null) {
                 throw new DashException(name + " Deserialization failed");
             }
             return out;
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.error("Could not read {}", path, e);
         }
         throw new DashException(name + " File failed");
     }
 
     private <T> void serializeObject(T clazz, Path path, String name) {
-        try {
-            task = "Serializing " + name;
+        task = "Serializing " + name;
+        try (StreamOutput output = StreamOutput.create(Files.newOutputStream(path))) {
             LOGGER.info("  Starting " + name + " Serialization.");
-            StreamOutput output = StreamOutput.create(Files.newOutputStream(path, StandardOpenOption.CREATE, StandardOpenOption.WRITE));
             //noinspection unchecked
             output.serialize(serializers.get(clazz.getClass()), clazz);
-            output.close();
             LOGGER.info("    Finished " + name + " Serialization.");
         } catch (IOException e) {
-            LOGGER.fatal("Serializers: " + serializers.size());
-            serializers.forEach((aClass, binarySerializer) -> LOGGER.fatal("Class: " + aClass + " Serializer: " + binarySerializer));
-            e.printStackTrace();
+            throw new DashException(name + " could not be written: " + e);
         }
         tasksComplete++;
     }

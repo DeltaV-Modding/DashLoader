@@ -8,6 +8,10 @@ import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.quantumfusion.dashloader.DashLoader;
 import net.quantumfusion.dashloader.util.ReloadEnum;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
 public class DashMetadata {
 
     @Serialize(order = 0)
@@ -29,14 +33,22 @@ public class DashMetadata {
      * @return version to compare
      */
     public static DashMetadata create() {
-        long out = 420;
+        Map<String, String> mods = new HashMap<>();
         for (ModContainer modContainer : FabricLoader.getInstance().getAllMods()) {
-            if (!modContainer.getMetadata().getId().equals("dashloader")) {
-                ModMetadata metadata = modContainer.getMetadata();
-                out += metadata.getVersion().getFriendlyString().chars().asLongStream().sum();
-            }
+            ModMetadata metadata = modContainer.getMetadata();
+            mods.put(metadata.getId(), metadata.getVersion().getFriendlyString());
         }
-        return new DashMetadata(~out + 0x69, DashLoader.formatVersion);
+        return new DashMetadata(hashMods(mods), DashLoader.formatVersion);
+    }
+
+    static long hashMods(Map<String, String> mods) {
+        // a plain sum of characters missed swapped mods and reordered version digits
+        long out = 420;
+        for (Map.Entry<String, String> mod : new TreeMap<>(mods).entrySet()) {
+            out = out * 31 + mod.getKey().hashCode();
+            out = out * 31 + mod.getValue().hashCode();
+        }
+        return out;
     }
 
     public ReloadEnum getState(DashMetadata old) {
