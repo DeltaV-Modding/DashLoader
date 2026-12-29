@@ -140,6 +140,9 @@ public final class IOHelper {
 				} catch (RuntimeException e) {
 					MemoryUtil.memFree(dst);
 					throw e;
+				} finally {
+					// Windows cannot delete the cache while the file is mapped
+					unmap(buffer);
 				}
 				dst.position(0);
 				return ByteBufferIO.wrap(dst);
@@ -152,9 +155,8 @@ public final class IOHelper {
 	/**
 	 * Frees a buffer returned by {@link #load(Path)}.
 	 * <p>
-	 * Only buffers that {@link #load} allocated itself are freed. Without
-	 * compression the buffer is memory mapped and its lifetime belongs to the JVM,
-	 * which unmaps it on cleanup - freeing it here would be a double free.
+	 * Without compression that is the file mapping itself, which has to go as
+	 * well or Windows refuses to delete the cache.
 	 * <p>
 	 * {@link ByteBufferIO#close()} is deliberately not used for this, it only
 	 * clears the buffer and leaks the native memory until the next GC.
@@ -162,6 +164,7 @@ public final class IOHelper {
 	public static void release(ByteBufferIO io) {
 		ByteBuffer buffer = io.byteBuffer;
 		if (buffer instanceof MappedByteBuffer) {
+			unmap(buffer);
 			return;
 		}
 		if (buffer.isDirect()) {
