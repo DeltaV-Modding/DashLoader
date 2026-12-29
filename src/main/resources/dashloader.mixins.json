@@ -32,6 +32,7 @@
     "accessor.SpriteAccessor",
     "accessor.SpriteAnimationAccessor",
     "accessor.SpriteAnimationFrameAccessor",
+    "accessor.StitcherAccessor",
     "accessor.SpriteLoaderStitchResultAccessor",
     "accessor.TrueTypeFontAccessor",
     "accessor.UnihexFontAccessor",
