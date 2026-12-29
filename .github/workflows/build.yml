@@ -85,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        loader: ['neoforge:21.11.45']
+        loader: ['neoforge::21.11.45']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -94,7 +94,7 @@ jobs:
           path: jars
       - name: Install the launcher and a virtual display
         run: |
-          pipx install portablemc==4.4.1
+          pipx install portablemc==5.0.6
           sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers
       - name: Start the finished jar twice
         run: bash .github/release.sh "${{ matrix.loader }}" "$(find jars -name '*.jar' ! -name '*-sources.jar' | head -1)"
@@ -102,4 +102,8 @@ jobs:
         if: always()
         with:
           name: release-logs-${{ strategy.job-index }}
-          path: release-*.log
+          path: |
+            release-*.log
+            hs_err*.log
+            release-*/hs_err*.log
+            release-*/crash-reports/*
