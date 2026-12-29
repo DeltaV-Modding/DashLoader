@@ -1,3 +1,3 @@
 # Fixes
 
-- Translation cache: a language loading while the cache is written no longer makes the whole save fail
+- Cache: a loaded cache file is released right away, so Windows can delete or replace old caches
