@@ -1,3 +1,5 @@
+Copyright (C) 2026-2027 Malionaro for the changes made in this fork. The original code remains copyright AlphaQ and the other contributors.
+
 # DashLoader Github
 Welcome to the codebase where DashLoader lives! Please report any issues you find with DashLoader here.
 <center>
