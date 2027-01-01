@@ -1,3 +1,5 @@
+Copyright (C) 2026-2027 Malionaro for the changes made in this fork. The original code remains copyright AlphaQ and the other contributors.
+
 # DashLoader
 
 [![Java CI with Gradle](https://github.com/alphaqu/DashLoader/actions/workflows/gradle.yml/badge.svg?branch=master)](https://github.com/alphaqu/DashLoader/actions/workflows/gradle.yml) 
